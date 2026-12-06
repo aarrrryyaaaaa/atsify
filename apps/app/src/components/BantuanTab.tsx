@@ -64,7 +64,7 @@ export function BantuanTab() {
         window.location.hostname.endsWith('.localhost'));
     const apiBase =
       (import.meta.env.VITE_SUPPORT_API_BASE as string | undefined) ||
-      (isLocalOrTauri ? 'https://atsify-pink.vercel.app' : '');
+      (isLocalOrTauri ? 'https://atsify.pages.dev' : '');
     const endpoint = `${apiBase.replace(/\/$/, '')}/api/support`;
 
     try {

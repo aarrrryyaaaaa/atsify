@@ -16,12 +16,12 @@ Microsoft telah menggratiskan biaya pendaftaran **Individual Developer Account**
 
 ### Opsi B — Paket Hosted PWA Gratis via PWABuilder
 1. Buka `https://www.pwabuilder.com` (layanan resmi gratis Microsoft).
-2. Masukkan URL aplikasi web produksi Vercel Anda (`https://atsify-pink.vercel.app/app/`).
+2. Masukkan URL aplikasi web produksi Vercel Anda (`https://atsify.pages.dev/app/`).
 3. Klik **Package for Stores → Windows Store (MSIX)** dengan identitas Partner Center Anda, lalu unggah langsung ke Partner Center tanpa perlu sertifikat berbayar.
 
 ## 3. Metadata Pencarian Store (ASO)
 - **Nama Aplikasi:** `Atsify — Tanda Tangan & Konversi PDF`
 - **Kategori:** *Productivity* / *Business*
 - **Search Terms (7 kata kunci):** `atsify`, `esign pdf`, `tanda tangan digital`, `file converter`, `ipynb to pdf`, `docx to pdf`, `signature`
-- **Privacy Policy URL:** `https://atsify-pink.vercel.app/privacy.html`
+- **Privacy Policy URL:** `https://atsify.pages.dev/privacy.html`
 - **Lisensi:** `Apache-2.0` (Gratis / Free)

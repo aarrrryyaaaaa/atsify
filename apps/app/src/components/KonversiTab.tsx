@@ -219,13 +219,54 @@ export function KonversiTab({
         </div>
       </div>
 
-      {/* Queue list */}
+      {/* Queue list or Rich Format Matrix Empty State */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         {queue.length === 0 ? (
-          <div className="para-strip para-strip--muted">
-            <span>
-              Tarik berkas ke area di atas atau tekan <strong>+ Pilih Berkas</strong> untuk mendeteksi format dan memilih hasil konversi.
-            </span>
+          <div className="conv-empty-studio">
+            <div className="section-panel conv-empty-hero">
+              <span className="para-badge" style={{ marginBottom: 8 }}>
+                DETEKSI JENIS BERKAS OTOMATIS
+              </span>
+              <h3 style={{ fontSize: 19, marginBottom: 6 }}>Tarik Berkas untuk Memilih Tujuan Konversi</h3>
+              <p style={{ margin: '0 auto 16px', maxWidth: 560, fontSize: 13.5, color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                Begitu berkas dimasukkan, Atsify mengenali format aslinya dari isi berkas dan menampilkan menu dropdown format keluaran yang didukung secara bolak-balik.
+              </p>
+              <label className="para-btn" style={{ cursor: 'pointer' }}>
+                + Impor Berkas Konversi
+                <input type="file" multiple onChange={(e) => void enqueueFiles(e.target.files)} style={{ display: 'none' }} />
+              </label>
+            </div>
+
+            <div className="conv-matrix-grid">
+              <div className="section-panel conv-matrix-card">
+                <div className="studio-step-card__num">DOKUMEN &amp; KANTOR</div>
+                <strong style={{ fontSize: 15 }}>PDF, Word, Excel, PowerPoint</strong>
+                <p className="studio-step-card__desc">
+                  Konversi antara <code>PDF</code>, <code>DOCX</code>, <code>XLSX</code>, <code>PPTX</code>, <code>HTML</code>, <code>MD</code>, dan teks polos.
+                </p>
+              </div>
+              <div className="section-panel conv-matrix-card">
+                <div className="studio-step-card__num">JUPYTER NOTEBOOK</div>
+                <strong style={{ fontSize: 15 }}>IPYNB Bolak-Balik</strong>
+                <p className="studio-step-card__desc">
+                  Ubah <code>.ipynb</code> ke <code>HTML</code>, <code>PDF</code>, <code>MD</code>, <code>JSON</code>, atau bangun <code>.ipynb</code> dari dokumen.
+                </p>
+              </div>
+              <div className="section-panel conv-matrix-card">
+                <div className="studio-step-card__num">GAMBAR &amp; GRAFIS</div>
+                <strong style={{ fontSize: 15 }}>PNG, JPG, WEBP, SVG, ICO</strong>
+                <p className="studio-step-card__desc">
+                  Ubah resolusi dan format gambar termasuk <code>TIFF</code>, <code>BMP</code>, <code>GIF</code>, ikon aplikasi, atau gabungkan ke <code>PDF</code>.
+                </p>
+              </div>
+              <div className="section-panel conv-matrix-card">
+                <div className="studio-step-card__num">DATA &amp; ARSIP</div>
+                <strong style={{ fontSize: 15 }}>CSV, JSON, YAML &amp; ZIP</strong>
+                <p className="studio-step-card__desc">
+                  Transformasi tabel &amp; konfigurasi antarformat atau bungkus serta ekstrak isi arsip <code>.zip</code> sekaligus.
+                </p>
+              </div>
+            </div>
           </div>
         ) : (
           queue.map((item) => {

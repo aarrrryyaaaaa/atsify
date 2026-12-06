@@ -216,16 +216,18 @@ export function App() {
           </nav>
         </header>
 
-        <main>
+        <main className="app-main">
           <div key={activeTab} className="tab-stage-anim">
             {activeTab === 'ttd' && (
               <TandaTanganTab
                 signatures={signatures}
                 workspaceDocs={workspaceDocs}
+                history={history}
                 activeDocId={activeDocId}
                 onSelectDoc={setActiveDocId}
                 onRefreshSignatures={refreshSignatures}
                 onWorkspaceChanged={refreshWorkspace}
+                onNavigateTab={(tab) => setActiveTab(tab)}
               />
             )}
             {activeTab === 'brankas' && (
@@ -249,6 +251,23 @@ export function App() {
             {activeTab === 'bantuan' && <BantuanTab />}
           </div>
         </main>
+
+        <footer className="studio-footer studio-desktop-extra">
+          <div className="studio-footer__left">
+            <strong>Atsify v1.2</strong>
+            <span>·</span>
+            <span>E-Sign Multi-Dokumen &amp; Konversi Berkas Universal</span>
+            <span>·</span>
+            <span>Apache-2.0</span>
+          </div>
+          <div className="studio-footer__right">
+            <span>Antrean: {workspaceDocs.length} berkas</span>
+            <span>·</span>
+            <span>Brankas TTD: {signatures.length} item</span>
+            <span>·</span>
+            <span>Riwayat: {history.length} catatan</span>
+          </div>
+        </footer>
 
         <nav className="mobile-bottom-nav mobile-bottom-nav--4" aria-label="Navigasi seluler">
           <button

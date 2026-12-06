@@ -16,6 +16,11 @@ Atsify adalah aplikasi penandatanganan dokumen digital (E-Sign) dan konversi ber
 
 Dirilis secara terbuka dan gratis di bawah [Apache License 2.0](./LICENSE).
 
+## Situs & Aplikasi Web
+
+- **Halaman Utama**: [https://atsify.pages.dev](https://atsify.pages.dev)
+- **Aplikasi Web / PWA**: [https://atsify.pages.dev/app/](https://atsify.pages.dev/app/)
+
 ## Unduhan (v1.2.0)
 
 Unduh installer desktop Windows (`.exe`, `.msi`, `.msix`) serta paket Android (`.apk` / `.aab`) pada halaman [GitHub Releases](https://github.com/aarrrryyaaaaa/atsify/releases/tag/v1.2.0).

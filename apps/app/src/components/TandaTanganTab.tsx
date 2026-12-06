@@ -5,6 +5,7 @@ import {
   addActivityRecord,
   deleteWorkspaceDoc,
   saveWorkspaceDoc,
+  type ActivityItem,
   type SignatureItem,
   type StoredPlacement,
   type WorkspaceDoc,
@@ -21,10 +22,12 @@ import { SmartSignatureImporter } from './SmartSignatureImporter';
 interface TandaTanganTabProps {
   signatures: SignatureItem[];
   workspaceDocs: WorkspaceDoc[];
+  history: ActivityItem[];
   activeDocId: string | null;
   onSelectDoc: (id: string | null) => void;
   onRefreshSignatures: () => Promise<void>;
   onWorkspaceChanged: () => Promise<void>;
+  onNavigateTab: (tab: 'brankas' | 'konversi' | 'riwayat' | 'bantuan') => void;
 }
 
 type QueueFilter = 'all' | 'waiting' | 'done';
@@ -32,13 +35,30 @@ type QueueFilter = 'all' | 'waiting' | 'done';
 const ACCEPTED_DOC_TYPES =
   '.pdf,.docx,.xlsx,.pptx,.ipynb,.png,.jpg,.jpeg,.webp,.svg,.bmp,.tiff,.txt,.md,.csv,.html,.json,.yaml,.yml';
 
+const SUPPORTED_BADGES = [
+  'PDF',
+  'DOCX',
+  'XLSX',
+  'PPTX',
+  'IPYNB',
+  'PNG',
+  'JPG',
+  'WEBP',
+  'SVG',
+  'HTML',
+  'MD',
+  'CSV',
+];
+
 export function TandaTanganTab({
   signatures,
   workspaceDocs,
+  history,
   activeDocId,
   onSelectDoc,
   onRefreshSignatures,
   onWorkspaceChanged,
+  onNavigateTab,
 }: TandaTanganTabProps) {
   const [queueFilter, setQueueFilter] = useState<QueueFilter>('all');
   const [pages, setPages] = useState<PageSurface[]>([]);
@@ -460,17 +480,18 @@ export function TandaTanganTab({
   const visibleDocs = workspaceDocs.filter((d) =>
     queueFilter === 'all' ? true : d.status === queueFilter,
   );
+  const recentHistory = history.slice(0, 3);
 
   const activePage = pages[currentPage];
   const pagePlacements = placements.filter((p) => p.page === currentPage);
   const baseRenderWidth = activePage
-    ? Math.min(Math.min(720, activePage.width), stageAvailWidth)
+    ? Math.min(Math.min(760, activePage.width), stageAvailWidth)
     : 600;
   const stagePixelWidth = Math.round(baseRenderWidth * zoom);
 
   return (
     <div
-      style={{ display: 'flex', flexDirection: 'column', gap: 14 }}
+      className="ttd-studio-root"
       onDragOver={(e) => {
         e.preventDefault();
         setDragOverDoc(true);
@@ -484,7 +505,7 @@ export function TandaTanganTab({
         }
       }}
     >
-      {/* Top Action Strip */}
+      {/* Top Action Strip — Balanced left actions + right workspace metrics/controls */}
       <div className={`section-panel action-toolbar ${!activePage ? 'action-toolbar--empty-doc' : ''}`}>
         <div className="action-toolbar__group">
           <label className="para-btn action-toolbar__import-btn" style={{ cursor: 'pointer' }}>
@@ -504,6 +525,13 @@ export function TandaTanganTab({
           >
             + Import TTD (Gambar / PDF)
           </button>
+          <button
+            type="button"
+            className="para-btn para-btn--secondary studio-desktop-extra"
+            onClick={() => onNavigateTab('brankas')}
+          >
+            Gambar TTD di Kanvas
+          </button>
           {activeDoc && (
             <span className={`para-badge ${activeDoc.status === 'done' ? 'para-badge--solid' : ''}`}>
               {activeDoc.status === 'done' ? 'Selesai' : 'Menunggu'} · {activeDoc.name}
@@ -511,7 +539,7 @@ export function TandaTanganTab({
           )}
         </div>
 
-        {activePage && activeDoc && (
+        {activePage && activeDoc ? (
           <div className="action-toolbar__group">
             {selectedUid && (
               <>
@@ -560,77 +588,21 @@ export function TandaTanganTab({
               </button>
             )}
           </div>
+        ) : (
+          <div className="action-toolbar__metrics studio-desktop-extra">
+            <span className="para-badge para-badge--warm">Menunggu: {waitingCount}</span>
+            <span className="para-badge para-badge--warm">Selesai: {doneCount}</span>
+            <span className="para-badge">Koleksi TTD: {signatures.length}</span>
+            <button
+              type="button"
+              className="para-tab para-tab--sm"
+              onClick={() => onNavigateTab('konversi')}
+            >
+              Buka Konversi →
+            </button>
+          </div>
         )}
       </div>
-
-      {/* Multi-Document Waiting / Done Queue Bar */}
-      {workspaceDocs.length > 0 && (
-        <div className="section-panel doc-queue-bar">
-          <div className="doc-queue-bar__filters">
-            <button
-              type="button"
-              className={`para-tab para-tab--sm ${queueFilter === 'all' ? 'para-tab--active' : ''}`}
-              onClick={() => setQueueFilter('all')}
-            >
-              Semua ({workspaceDocs.length})
-            </button>
-            <button
-              type="button"
-              className={`para-tab para-tab--sm ${queueFilter === 'waiting' ? 'para-tab--active' : ''}`}
-              onClick={() => setQueueFilter('waiting')}
-            >
-              Menunggu ({waitingCount})
-            </button>
-            <button
-              type="button"
-              className={`para-tab para-tab--sm ${queueFilter === 'done' ? 'para-tab--active' : ''}`}
-              onClick={() => setQueueFilter('done')}
-            >
-              Selesai ({doneCount})
-            </button>
-          </div>
-
-          <div className="doc-queue-bar__list">
-            {visibleDocs.length === 0 ? (
-              <span style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}>
-                Tidak ada dokumen pada kelompok ini.
-              </span>
-            ) : (
-              visibleDocs.map((doc) => {
-                const isSelected = doc.id === activeDoc?.id;
-                return (
-                  <div
-                    key={doc.id}
-                    className={`doc-queue-chip ${isSelected ? 'doc-queue-chip--active' : ''}`}
-                  >
-                    <button
-                      type="button"
-                      className="doc-queue-chip__select"
-                      onClick={() => onSelectDoc(doc.id)}
-                    >
-                      <span
-                        className={`doc-queue-chip__status ${doc.status === 'done' ? 'doc-queue-chip__status--done' : ''}`}
-                      >
-                        {doc.status === 'done' ? 'Selesai' : 'Menunggu'}
-                      </span>
-                      <span className="doc-queue-chip__name">{doc.name}</span>
-                    </button>
-                    <button
-                      type="button"
-                      className="doc-queue-chip__remove"
-                      onClick={() => void handleRemoveWorkspaceDoc(doc)}
-                      title={`Hapus ${doc.name} dari daftar`}
-                      aria-label={`Hapus ${doc.name}`}
-                    >
-                      ×
-                    </button>
-                  </div>
-                );
-              })
-            )}
-          </div>
-        </div>
-      )}
 
       {/* Quick Share Panel for Completed Signed Document */}
       {activeDoc && activeDoc.status === 'done' && showSharePanel && (
@@ -670,31 +642,154 @@ export function TandaTanganTab({
         </div>
       )}
 
-      {/* Workspace 3 kolom desktop -> 2 kolom tablet -> stack mobile */}
+      {/* Full-Height 3-Column Studio Layout */}
       <div className="sign-workspace">
-        <div className={`section-panel page-strip-panel ${pages.length === 0 ? 'page-strip-panel--empty' : ''}`}>
-          <div className="page-strip__title">Halaman ({pages.length})</div>
-          <div className="page-strip__list">
-            {pages.length === 0 ? (
-              <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>Belum ada dokumen</span>
+        {/* LEFT STUDIO RAIL: Antrean Dokumen + Daftar Halaman + Format Didukung */}
+        <aside className={`studio-rail studio-rail--left ${pages.length === 0 && workspaceDocs.length === 0 ? 'studio-rail--empty-mobile' : ''}`}>
+          {/* Panel 1: Antrean Multi-Dokumen (Selalu tampil proporsional di desktop) */}
+          <div className="section-panel studio-panel">
+            <div className="studio-panel__head">
+              <h3 className="studio-panel__title">Antrean Dokumen</h3>
+              <span className="para-badge para-badge--warm">{workspaceDocs.length}</span>
+            </div>
+
+            <div className="studio-filter-row">
+              <button
+                type="button"
+                className={`para-tab para-tab--sm ${queueFilter === 'all' ? 'para-tab--active' : ''}`}
+                onClick={() => setQueueFilter('all')}
+              >
+                Semua ({workspaceDocs.length})
+              </button>
+              <button
+                type="button"
+                className={`para-tab para-tab--sm ${queueFilter === 'waiting' ? 'para-tab--active' : ''}`}
+                onClick={() => setQueueFilter('waiting')}
+              >
+                Menunggu ({waitingCount})
+              </button>
+              <button
+                type="button"
+                className={`para-tab para-tab--sm ${queueFilter === 'done' ? 'para-tab--active' : ''}`}
+                onClick={() => setQueueFilter('done')}
+              >
+                Selesai ({doneCount})
+              </button>
+            </div>
+
+            {workspaceDocs.length === 0 ? (
+              <div className="studio-empty-slot">
+                <p className="studio-empty-slot__text">
+                  Buka beberapa berkas sekaligus untuk mengelola dokumen yang masih <strong>Menunggu</strong> dan yang sudah <strong>Selesai</strong>.
+                </p>
+                <label className="para-btn para-btn--secondary para-btn--sm" style={{ cursor: 'pointer', width: '100%' }}>
+                  + Tambah ke Antrean
+                  <input
+                    type="file"
+                    multiple
+                    accept={ACCEPTED_DOC_TYPES}
+                    onChange={(e) => void handleFileSelect(e)}
+                    style={{ display: 'none' }}
+                  />
+                </label>
+              </div>
+            ) : visibleDocs.length === 0 ? (
+              <div className="studio-empty-slot">
+                <p className="studio-empty-slot__text">Tidak ada dokumen pada kelompok ini.</p>
+              </div>
             ) : (
-              pages.map((pg, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  className={`page-thumb-btn ${idx === currentPage ? 'page-thumb-btn--active' : ''}`}
-                  onClick={() => setCurrentPage(idx)}
-                >
-                  <img src={pg.dataUrl} alt={`Hal ${idx + 1}`} style={{ width: '100%', display: 'block' }} />
-                  <div style={{ fontSize: 11, fontFamily: 'var(--font-mono)', marginTop: 4 }}>Hal {idx + 1}</div>
-                </button>
-              ))
+              <div className="studio-doc-list">
+                {visibleDocs.map((doc) => {
+                  const isSelected = doc.id === activeDoc?.id;
+                  return (
+                    <div
+                      key={doc.id}
+                      className={`studio-doc-item ${isSelected ? 'studio-doc-item--active' : ''}`}
+                    >
+                      <button
+                        type="button"
+                        className="studio-doc-item__main"
+                        onClick={() => onSelectDoc(doc.id)}
+                      >
+                        <div className="studio-doc-item__top">
+                          <span
+                            className={`studio-doc-item__pill ${doc.status === 'done' ? 'studio-doc-item__pill--done' : ''}`}
+                          >
+                            {doc.status === 'done' ? 'Selesai' : 'Menunggu'}
+                          </span>
+                          <span className="studio-doc-item__meta">{doc.pageCount} hal</span>
+                        </div>
+                        <div className="studio-doc-item__name">{doc.name}</div>
+                      </button>
+                      <button
+                        type="button"
+                        className="studio-doc-item__del"
+                        onClick={() => void handleRemoveWorkspaceDoc(doc)}
+                        title={`Hapus ${doc.name}`}
+                        aria-label={`Hapus ${doc.name}`}
+                      >
+                        ×
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
             )}
           </div>
-        </div>
 
-        {/* Center Document Preview Stage */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
+          {/* Panel 2: Navigasi Halaman */}
+          <div className={`section-panel studio-panel studio-panel--grow ${pages.length === 0 ? 'page-strip-panel--empty' : ''}`}>
+            <div className="studio-panel__head">
+              <h3 className="studio-panel__title">Halaman Dokumen</h3>
+              <span className="para-badge para-badge--warm">{pages.length}</span>
+            </div>
+
+            {pages.length === 0 ? (
+              <div className="studio-page-placeholder">
+                <div className="studio-page-placeholder__sheet" aria-hidden="true">
+                  <span className="studio-page-placeholder__line studio-page-placeholder__line--w70" />
+                  <span className="studio-page-placeholder__line" />
+                  <span className="studio-page-placeholder__line studio-page-placeholder__line--w85" />
+                  <span className="studio-page-placeholder__sig" />
+                </div>
+                <span className="studio-empty-slot__text">
+                  Pratinjau setiap lembar otomatis muncul setelah berkas dipilih.
+                </span>
+              </div>
+            ) : (
+              <div className="page-strip__list">
+                {pages.map((pg, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    className={`page-thumb-btn ${idx === currentPage ? 'page-thumb-btn--active' : ''}`}
+                    onClick={() => setCurrentPage(idx)}
+                  >
+                    <img src={pg.dataUrl} alt={`Hal ${idx + 1}`} style={{ width: '100%', display: 'block' }} />
+                    <div style={{ fontSize: 11, fontFamily: 'var(--font-mono)', marginTop: 4 }}>Hal {idx + 1}</div>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Panel 3: Format Berkas Didukung */}
+          <div className="section-panel studio-panel studio-desktop-extra">
+            <div className="studio-panel__head">
+              <h3 className="studio-panel__title">Format Didukung</h3>
+            </div>
+            <div className="studio-format-tags">
+              {SUPPORTED_BADGES.map((fmt) => (
+                <span key={fmt} className="studio-format-tag">
+                  {fmt}
+                </span>
+              ))}
+            </div>
+          </div>
+        </aside>
+
+        {/* CENTER DOCUMENT PREVIEW DESK */}
+        <div className="studio-center-col">
           {activePage && (
             <div className="preview-controls-bar">
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -756,32 +851,92 @@ export function TandaTanganTab({
 
           <div
             ref={stageContainerRef}
-            className={`doc-stage ${dragOverDoc ? 'doc-stage--dragover' : ''}`}
+            className={`doc-stage ${!activePage ? 'doc-stage--empty' : ''} ${dragOverDoc ? 'doc-stage--dragover' : ''}`}
           >
             {!activePage ? (
-              <div className="doc-empty-dropzone">
-                <h2 style={{ marginBottom: 8 }}>Buka Dokumen untuk Ditandatangani</h2>
-                <p style={{ color: 'var(--text-secondary)', fontSize: 14, maxWidth: 460, margin: '0 auto 20px' }}>
-                  Tarik satu atau beberapa berkas ke sini sekaligus. Mendukung PDF, DOCX, XLSX, PPTX, IPYNB, gambar, dan berkas teks.
-                </p>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'center' }}>
-                  <label className="para-btn" style={{ cursor: 'pointer' }}>
-                    Pilih Dokumen
-                    <input
-                      type="file"
-                      multiple
-                      accept={ACCEPTED_DOC_TYPES}
-                      onChange={(e) => void handleFileSelect(e)}
-                      style={{ display: 'none' }}
-                    />
-                  </label>
-                  <button
-                    type="button"
-                    className="para-btn para-btn--secondary"
-                    onClick={() => setShowSigImporter(true)}
-                  >
-                    Import TTD (Gambar / PDF)
-                  </button>
+              <div className="studio-empty-desk">
+                {/* Architectural Paper Sheet Dropzone */}
+                <div className="doc-empty-dropzone">
+                  <div className="doc-empty-dropzone__artwork" aria-hidden="true">
+                    <svg width="136" height="88" viewBox="0 0 136 88" fill="none">
+                      {/* Back stacked sheet */}
+                      <rect x="28" y="6" width="76" height="72" fill="#F5EADB" stroke="#8C6D5E" strokeWidth="1.5" />
+                      {/* Front A4 document sheet */}
+                      <rect x="36" y="12" width="76" height="72" fill="#FFFFFF" stroke="#3D2117" strokeWidth="1.8" />
+                      <line x1="46" y1="26" x2="88" y2="26" stroke="#3D2117" strokeWidth="2" />
+                      <line x1="46" y1="35" x2="100" y2="35" stroke="#D5C4B4" strokeWidth="1.5" />
+                      <line x1="46" y1="42" x2="96" y2="42" stroke="#D5C4B4" strokeWidth="1.5" />
+                      <line x1="46" y1="49" x2="82" y2="49" stroke="#D5C4B4" strokeWidth="1.5" />
+                      {/* Signature highlight frame + crisp ink stroke */}
+                      <rect x="62" y="57" width="42" height="19" fill="#FCE8DD" stroke="#D94F2A" strokeWidth="1.4" strokeDasharray="3 2" />
+                      <path
+                        d="M66 70 C71 60, 75 72, 80 65 C84 59, 87 70, 92 64 C95 61, 98 67, 101 65"
+                        stroke="#D94F2A"
+                        strokeWidth="2.1"
+                        strokeLinecap="round"
+                        fill="none"
+                      />
+                    </svg>
+                  </div>
+
+                  <span className="para-badge" style={{ marginBottom: 10 }}>
+                    MEJA KERJA DOKUMEN · MULTI-BERKAS
+                  </span>
+                  <h2 style={{ marginBottom: 8 }}>Buka Dokumen untuk Ditandatangani</h2>
+                  <p style={{ color: 'var(--text-secondary)', fontSize: 14, maxWidth: 500, margin: '0 auto 20px', lineHeight: 1.55 }}>
+                    Tarik satu atau beberapa berkas sekaligus ke area ini, atau klik kanan berkas langsung dari File Explorer untuk menandatangani PDF, Word, Excel, PowerPoint, Jupyter Notebook, dan gambar.
+                  </p>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'center' }}>
+                    <label className="para-btn" style={{ cursor: 'pointer' }}>
+                      Pilih Dokumen
+                      <input
+                        type="file"
+                        multiple
+                        accept={ACCEPTED_DOC_TYPES}
+                        onChange={(e) => void handleFileSelect(e)}
+                        style={{ display: 'none' }}
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      className="para-btn para-btn--secondary"
+                      onClick={() => setShowSigImporter(true)}
+                    >
+                      Import TTD (Gambar / PDF)
+                    </button>
+                    <button
+                      type="button"
+                      className="para-btn para-btn--warm"
+                      onClick={() => onNavigateTab('brankas')}
+                    >
+                      Gambar TTD Baru
+                    </button>
+                  </div>
+                </div>
+
+                {/* 3-Step Workflow Cards inside the Desk so the center never feels barren */}
+                <div className="studio-steps-grid studio-desktop-extra">
+                  <div className="studio-step-card">
+                    <div className="studio-step-card__num">01 · IMPOR BANYAK BERKAS</div>
+                    <div className="studio-step-card__title">Antrean Menunggu &amp; Selesai</div>
+                    <p className="studio-step-card__desc">
+                      Muat beberapa kontrak sekaligus. Dokumen baru masuk ke grup Menunggu dan otomatis berpindah ke Selesai seusai ditandatangani.
+                    </p>
+                  </div>
+                  <div className="studio-step-card">
+                    <div className="studio-step-card__num">02 · DETEKSI TINTA OTOMATIS</div>
+                    <div className="studio-step-card__title">Bersihkan Latar Foto TTD</div>
+                    <p className="studio-step-card__desc">
+                      Unggah foto tanda tangan di kertas atau PDF; bayangan kertas dihapus otomatis menjadi goresan transparan yang tajam.
+                    </p>
+                  </div>
+                  <div className="studio-step-card">
+                    <div className="studio-step-card__num">03 · UNDUH &amp; KIRIM CEPAT</div>
+                    <div className="studio-step-card__title">PDF Resmi &amp; Bagikan Pesan</div>
+                    <p className="studio-step-card__desc">
+                      Simpan hasil akhir bersegel hash SHA-256 atau teruskan langsung ke Email, WhatsApp, dan Telegram beserta judul dokumen.
+                    </p>
+                  </div>
                 </div>
               </div>
             ) : (
@@ -839,53 +994,167 @@ export function TandaTanganTab({
           </div>
         </div>
 
-        {/* Panel Pilih TTD */}
-        <div className="section-panel vault-picker-panel">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-            <h3 style={{ fontSize: 14 }}>Pilih TTD ({signatures.length})</h3>
-            <button
-              type="button"
-              className="para-tab para-tab--sm"
-              onClick={() => setShowSigImporter(true)}
-            >
-              + Import
-            </button>
-          </div>
-          {signatures.length === 0 ? (
-            <div style={{ fontSize: 13, color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <span>Brankas masih kosong. Import scan/PDF tanda tangan Anda dengan klik tombol di atas.</span>
+        {/* RIGHT INSPECTOR RAIL: Koleksi TTD + Spesifikasi Ekspor + Aktivitas Terakhir */}
+        <aside className="studio-rail studio-rail--right">
+          {/* Panel 1: Pilih TTD dari Brankas */}
+          <div className="section-panel studio-panel vault-picker-panel">
+            <div className="studio-panel__head">
+              <h3 className="studio-panel__title">Brankas TTD ({signatures.length})</h3>
               <button
                 type="button"
-                className="para-btn para-btn--warm para-btn--sm"
+                className="para-tab para-tab--sm"
                 onClick={() => setShowSigImporter(true)}
               >
-                Import TTD Sekarang
+                + Import
               </button>
             </div>
-          ) : (
-            <div className="vault-picker__list">
-              {signatures.map((sig) => (
-                <button
-                  key={sig.id}
-                  type="button"
-                  disabled={!activePage}
-                  className="vault-picker__item"
-                  onClick={() => addPlacementFromVault(sig)}
-                  style={{ cursor: activePage ? 'pointer' : 'not-allowed' }}
+
+            {signatures.length === 0 ? (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <div
+                  className="warm-checkerboard"
+                  style={{
+                    height: 68,
+                    border: '1px solid var(--border-hairline)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 4,
+                    padding: 8,
+                  }}
                 >
-                  <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 4, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                    {sig.name}
-                  </div>
-                  <div className="warm-checkerboard" style={{ height: 48, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 4 }}>
-                    {sigUrls[sig.id] && (
-                      <img src={sigUrls[sig.id]} alt={sig.name} style={{ maxHeight: 40, maxWidth: '100%', objectFit: 'contain' }} />
-                    )}
-                  </div>
-                </button>
-              ))}
+                  <svg width="110" height="32" viewBox="0 0 110 32" fill="none" aria-hidden="true">
+                    <path
+                      d="M10 24 C22 6, 30 27, 42 15 C52 5, 58 24, 71 13 C80 6, 90 20, 100 14"
+                      stroke="#3D2117"
+                      strokeOpacity="0.45"
+                      strokeWidth="2.4"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                  <span style={{ fontSize: 10.5, fontFamily: 'var(--font-mono)', color: 'var(--text-secondary)' }}>
+                    PRATINJAU TRANSPARANSI PNG
+                  </span>
+                </div>
+
+                <span style={{ fontSize: 12.5, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  Brankas masih kosong. Impor foto/PDF tanda tangan Anda atau goreskan langsung pada kanvas.
+                </span>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  <button
+                    type="button"
+                    className="para-btn para-btn--warm para-btn--sm"
+                    style={{ width: '100%' }}
+                    onClick={() => setShowSigImporter(true)}
+                  >
+                    Import Foto / PDF TTD
+                  </button>
+                  <button
+                    type="button"
+                    className="para-btn para-btn--secondary para-btn--sm"
+                    style={{ width: '100%' }}
+                    onClick={() => onNavigateTab('brankas')}
+                  >
+                    Buka Kanvas &amp; Paraf
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="vault-picker__list">
+                {signatures.map((sig) => (
+                  <button
+                    key={sig.id}
+                    type="button"
+                    disabled={!activePage}
+                    className="vault-picker__item"
+                    onClick={() => addPlacementFromVault(sig)}
+                    style={{ cursor: activePage ? 'pointer' : 'not-allowed' }}
+                    title={activePage ? `Tempel ${sig.name} ke halaman aktif` : 'Buka dokumen terlebih dahulu untuk menempel TTD'}
+                  >
+                    <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 4, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      {sig.name}
+                    </div>
+                    <div className="warm-checkerboard" style={{ height: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 4 }}>
+                      {sigUrls[sig.id] && (
+                        <img src={sigUrls[sig.id]} alt={sig.name} style={{ maxHeight: 42, maxWidth: '100%', objectFit: 'contain' }} />
+                      )}
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Panel 2: Spesifikasi Keluaran & Segel */}
+          <div className="section-panel studio-panel studio-desktop-extra">
+            <div className="studio-panel__head">
+              <h3 className="studio-panel__title">Pengaturan Keluaran</h3>
             </div>
-          )}
-        </div>
+            <div className="studio-spec-list">
+              <div className="studio-spec-row">
+                <span>Format Hasil</span>
+                <strong>{activeDoc?.signableKind === 'image' ? exportFmt.toUpperCase() : 'PDF Resmi'}</strong>
+              </div>
+              <div className="studio-spec-row">
+                <span>Segel Integritas</span>
+                <strong>SHA-256</strong>
+              </div>
+              <div className="studio-spec-row">
+                <span>Penyimpanan</span>
+                <strong>Lokal Perangkat</strong>
+              </div>
+              <div className="studio-spec-row">
+                <span>TTD Ditempel</span>
+                <strong>{placements.length} posisi</strong>
+              </div>
+            </div>
+          </div>
+
+          {/* Panel 3: Aktivitas Terakhir & Pintasan */}
+          <div className="section-panel studio-panel studio-panel--grow studio-desktop-extra">
+            <div className="studio-panel__head">
+              <h3 className="studio-panel__title">Aktivitas Terakhir</h3>
+              <button
+                type="button"
+                className="para-tab para-tab--sm"
+                onClick={() => onNavigateTab('riwayat')}
+              >
+                Semua
+              </button>
+            </div>
+
+            {recentHistory.length === 0 ? (
+              <div className="studio-empty-slot">
+                <p className="studio-empty-slot__text">
+                  Riwayat dokumen yang dibuka, ditandatangani, dan dikonversi akan tercatat otomatis di perangkat ini.
+                </p>
+                <button
+                  type="button"
+                  className="para-btn para-btn--secondary para-btn--sm"
+                  style={{ width: '100%' }}
+                  onClick={() => onNavigateTab('konversi')}
+                >
+                  Konversi Berkas (.ipynb / PDF)
+                </button>
+              </div>
+            ) : (
+              <div className="studio-recent-list">
+                {recentHistory.map((item) => (
+                  <div key={item.id} className="studio-recent-item">
+                    <span className="studio-recent-item__type">
+                      {item.type === 'signed' ? 'SELESAI TTD' : item.type === 'converted' ? 'KONVERSI' : 'DIBUKA'}
+                    </span>
+                    <strong className="studio-recent-item__name">
+                      {item.outputName || item.docName}
+                    </strong>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </aside>
       </div>
 
       {/* Modal Pratinjau Hasil Akhir + Kirim Langsung ke WhatsApp/Email/Telegram */}

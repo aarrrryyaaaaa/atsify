@@ -160,11 +160,39 @@ export function RiwayatTab({
       </div>
 
       {visible.length === 0 ? (
-        <div className="section-panel" style={{ textAlign: 'center', padding: '32px 20px' }}>
-          <h3 style={{ marginBottom: 6 }}>Belum Ada Catatan Aktivitas</h3>
-          <p style={{ margin: 0, fontSize: 13.5, color: 'var(--text-secondary)' }}>
-            Saat Anda membuka dokumen, menyelesaikan tanda tangan, atau mengonversi berkas, catatannya akan muncul di sini.
-          </p>
+        <div className="conv-empty-studio">
+          <div className="section-panel conv-empty-hero">
+            <span className="para-badge para-badge--warm" style={{ marginBottom: 8 }}>
+              PENYIMPANAN PERMANEN PERANGKAT
+            </span>
+            <h3 style={{ fontSize: 18, marginBottom: 6 }}>Belum Ada Catatan Aktivitas pada Kategori Ini</h3>
+            <p style={{ margin: '0 auto', maxWidth: 540, fontSize: 13.5, color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+              Setiap dokumen yang Anda buka, tandatangani, atau konversi akan tersimpan rapi di perangkat ini lengkap dengan tombol unduh ulang dan bagikan cepat.
+            </p>
+          </div>
+          <div className="studio-steps-grid">
+            <div className="section-panel conv-matrix-card">
+              <div className="studio-step-card__num">DOKUMEN DIBUKA</div>
+              <strong style={{ fontSize: 20, fontFamily: 'var(--font-display)' }}>
+                {history.filter((h) => h.type === 'opened').length}
+              </strong>
+              <p className="studio-step-card__desc">Berkas yang dimuat ke antrean ruang kerja Tanda Tangan.</p>
+            </div>
+            <div className="section-panel conv-matrix-card">
+              <div className="studio-step-card__num">SELESAI TANDA TANGAN</div>
+              <strong style={{ fontSize: 20, fontFamily: 'var(--font-display)' }}>
+                {history.filter((h) => h.type === 'signed').length}
+              </strong>
+              <p className="studio-step-card__desc">Dokumen resmi bersegel SHA-256 yang siap diunduh ulang kapan saja.</p>
+            </div>
+            <div className="section-panel conv-matrix-card">
+              <div className="studio-step-card__num">BERKAS DIKONVERSI</div>
+              <strong style={{ fontSize: 20, fontFamily: 'var(--font-display)' }}>
+                {history.filter((h) => h.type === 'converted').length}
+              </strong>
+              <p className="studio-step-card__desc">Hasil konversi format dokumen, notebook, gambar, maupun arsip.</p>
+            </div>
+          </div>
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
