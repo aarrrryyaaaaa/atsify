@@ -223,6 +223,128 @@ pub fn convert(name: &str, bytes: &[u8], target: &str) -> Result<Vec<OutFile>> {
             mime: Format::Md.mime().to_string(),
             bytes: bytes.to_vec(),
         }]),
+        (Format::Html, Format::Md) => {
+            let text = std::str::from_utf8(bytes)
+                .map_err(|_| AtsifyError::InvalidInput("HTML bukan UTF-8 valid".into()))?;
+            let md = html_to_markdown(text);
+            Ok(vec![OutFile {
+                name: format!("{stem}.md"),
+                mime: Format::Md.mime().to_string(),
+                bytes: md.into_bytes(),
+            }])
+        }
+        (Format::Ipynb, Format::Html) => {
+            let html = ipynb_to_html(bytes)?;
+            Ok(vec![OutFile {
+                name: format!("{stem}.html"),
+                mime: Format::Html.mime().to_string(),
+                bytes: html,
+            }])
+        }
+        (Format::Ipynb, Format::Pdf) => {
+            let text = ipynb_to_plain_text(bytes)?;
+            let pdf = text_to_pdf(&text)?;
+            Ok(vec![OutFile {
+                name: format!("{stem}.pdf"),
+                mime: Format::Pdf.mime().to_string(),
+                bytes: pdf,
+            }])
+        }
+        (Format::Ipynb, Format::Md) => {
+            let md = ipynb_to_markdown(bytes)?;
+            Ok(vec![OutFile {
+                name: format!("{stem}.md"),
+                mime: Format::Md.mime().to_string(),
+                bytes: md,
+            }])
+        }
+        (Format::Ipynb, Format::Txt) => {
+            let text = ipynb_to_plain_text(bytes)?;
+            Ok(vec![OutFile {
+                name: format!("{stem}.txt"),
+                mime: Format::Txt.mime().to_string(),
+                bytes: text.into_bytes(),
+            }])
+        }
+        (Format::Ipynb, Format::Json) => {
+            let val: serde_json::Value =
+                serde_json::from_slice(bytes).map_err(|e| AtsifyError::Data(e.to_string()))?;
+            let pretty =
+                serde_json::to_vec_pretty(&val).map_err(|e| AtsifyError::Data(e.to_string()))?;
+            Ok(vec![OutFile {
+                name: format!("{stem}.json"),
+                mime: Format::Json.mime().to_string(),
+                bytes: pretty,
+            }])
+        }
+        (Format::Md, Format::Ipynb) => {
+            let nb = md_to_ipynb(bytes)?;
+            Ok(vec![OutFile {
+                name: format!("{stem}.ipynb"),
+                mime: Format::Ipynb.mime().to_string(),
+                bytes: nb,
+            }])
+        }
+        (Format::Html, Format::Ipynb) => {
+            let nb = html_to_ipynb(bytes)?;
+            Ok(vec![OutFile {
+                name: format!("{stem}.ipynb"),
+                mime: Format::Ipynb.mime().to_string(),
+                bytes: nb,
+            }])
+        }
+        (Format::Txt, Format::Ipynb) => {
+            let text = std::str::from_utf8(bytes)
+                .map_err(|_| AtsifyError::InvalidInput("Teks bukan UTF-8 valid".into()))?;
+            let nb = plain_text_to_ipynb(text)?;
+            Ok(vec![OutFile {
+                name: format!("{stem}.ipynb"),
+                mime: Format::Ipynb.mime().to_string(),
+                bytes: nb,
+            }])
+        }
+        (Format::Docx, Format::Ipynb) => {
+            let text = extract_docx_text(bytes)?;
+            let nb = plain_text_to_ipynb(&text)?;
+            Ok(vec![OutFile {
+                name: format!("{stem}.ipynb"),
+                mime: Format::Ipynb.mime().to_string(),
+                bytes: nb,
+            }])
+        }
+        (Format::Json, Format::Ipynb) => {
+            let nb = json_to_ipynb(bytes)?;
+            Ok(vec![OutFile {
+                name: format!("{stem}.ipynb"),
+                mime: Format::Ipynb.mime().to_string(),
+                bytes: nb,
+            }])
+        }
+        (Format::Pdf, Format::Txt) => {
+            let text = extract_pdf_text(bytes)?;
+            Ok(vec![OutFile {
+                name: format!("{stem}.txt"),
+                mime: Format::Txt.mime().to_string(),
+                bytes: text.into_bytes(),
+            }])
+        }
+        (Format::Pdf, Format::Html) => {
+            let text = extract_pdf_text(bytes)?;
+            let doc = text_to_html_doc(&text);
+            Ok(vec![OutFile {
+                name: format!("{stem}.html"),
+                mime: Format::Html.mime().to_string(),
+                bytes: doc.into_bytes(),
+            }])
+        }
+        (Format::Pdf, Format::Ipynb) => {
+            let nb = pdf_to_ipynb(bytes)?;
+            Ok(vec![OutFile {
+                name: format!("{stem}.ipynb"),
+                mime: Format::Ipynb.mime().to_string(),
+                bytes: nb,
+            }])
+        }
         _ => Err(AtsifyError::UnsupportedFormat(format!(
             "{} -> {}",
             src_fmt.ext(),
@@ -1000,4 +1122,453 @@ fn rows_to_text(rows: &[Vec<String>]) -> String {
         .map(|r| r.join("  |  "))
         .collect::<Vec<_>>()
         .join("\n")
+}
+
+#[derive(Debug, Clone)]
+struct NbCell {
+    cell_type: &'static str,
+    source: String,
+    execution_count: Option<u64>,
+}
+
+fn json_source_to_string(val: Option<&serde_json::Value>) -> String {
+    match val {
+        Some(serde_json::Value::String(s)) => s.clone(),
+        Some(serde_json::Value::Array(arr)) => arr
+            .iter()
+            .filter_map(|v| v.as_str())
+            .collect::<Vec<_>>()
+            .join(""),
+        _ => String::new(),
+    }
+}
+
+fn string_to_nb_lines(s: &str) -> Vec<serde_json::Value> {
+    if s.is_empty() {
+        return Vec::new();
+    }
+    let normalized = s.replace("\r\n", "\n");
+    normalized
+        .split_inclusive('\n')
+        .map(|line| serde_json::Value::String(line.to_string()))
+        .collect()
+}
+
+fn build_ipynb_json(cells: Vec<NbCell>, language: &str) -> Result<Vec<u8>> {
+    let json_cells: Vec<serde_json::Value> = cells
+        .into_iter()
+        .map(|c| {
+            let lines = string_to_nb_lines(&c.source);
+            if c.cell_type == "code" {
+                serde_json::json!({
+                    "cell_type": "code",
+                    "execution_count": c.execution_count,
+                    "metadata": {},
+                    "outputs": [],
+                    "source": lines
+                })
+            } else {
+                serde_json::json!({
+                    "cell_type": c.cell_type,
+                    "metadata": {},
+                    "source": lines
+                })
+            }
+        })
+        .collect();
+
+    let display_lang = if language == "python" {
+        "Python 3"
+    } else {
+        language
+    };
+
+    let notebook = serde_json::json!({
+        "cells": json_cells,
+        "metadata": {
+            "kernelspec": {
+                "display_name": display_lang,
+                "language": language,
+                "name": "python3"
+            },
+            "language_info": {
+                "name": language
+            }
+        },
+        "nbformat": 4,
+        "nbformat_minor": 5
+    });
+
+    serde_json::to_vec_pretty(&notebook).map_err(|e| AtsifyError::Data(e.to_string()))
+}
+
+fn parse_notebook(bytes: &[u8]) -> Result<(String, Vec<serde_json::Value>)> {
+    let val: serde_json::Value =
+        serde_json::from_slice(bytes).map_err(|e| AtsifyError::Data(format!("IPYNB tidak valid: {e}")))?;
+    let lang = val
+        .pointer("/metadata/language_info/name")
+        .or_else(|| val.pointer("/metadata/kernelspec/language"))
+        .and_then(|v| v.as_str())
+        .unwrap_or("python")
+        .to_string();
+    let cells = val
+        .get("cells")
+        .and_then(|v| v.as_array())
+        .ok_or_else(|| AtsifyError::InvalidInput("Struktur notebook IPYNB tidak memiliki daftar cells".into()))?
+        .clone();
+    Ok((lang, cells))
+}
+
+fn render_markdown_fragment(md: &str) -> String {
+    let parser = Parser::new_ext(md, Options::all());
+    let mut html = String::new();
+    md_html::push_html(&mut html, parser);
+    html
+}
+
+fn ipynb_to_html(bytes: &[u8]) -> Result<Vec<u8>> {
+    let (lang, cells) = parse_notebook(bytes)?;
+    let mut body = String::new();
+    for (idx, cell) in cells.iter().enumerate() {
+        let cell_type = cell
+            .get("cell_type")
+            .and_then(|v| v.as_str())
+            .unwrap_or("code");
+        let source = json_source_to_string(cell.get("source"));
+        match cell_type {
+            "markdown" => {
+                let rendered = render_markdown_fragment(&source);
+                body.push_str(&format!("<section class=\"nb-cell nb-md\">{rendered}</section>\n"));
+            }
+            "raw" => {
+                let esc = escape_html(&source);
+                body.push_str(&format!("<section class=\"nb-cell nb-raw\"><pre>{esc}</pre></section>\n"));
+            }
+            _ => {
+                let exec_label = cell
+                    .get("execution_count")
+                    .and_then(|v| v.as_u64())
+                    .map(|n| format!("In [{n}]"))
+                    .unwrap_or_else(|| format!("In [{}]", idx + 1));
+                let esc_code = escape_html(&source);
+                body.push_str("<section class=\"nb-cell nb-code\">\n");
+                body.push_str(&format!(
+                    "<div class=\"nb-prompt\">{exec_label} · {}</div>\n<pre class=\"nb-src\"><code>{esc_code}</code></pre>\n",
+                    escape_html(&lang)
+                ));
+                if let Some(outputs) = cell.get("outputs").and_then(|v| v.as_array()) {
+                    for out in outputs {
+                        let out_type = out.get("output_type").and_then(|v| v.as_str()).unwrap_or("");
+                        if out_type == "stream" {
+                            let txt = escape_html(&json_source_to_string(out.get("text")));
+                            body.push_str(&format!("<pre class=\"nb-out\">{txt}</pre>\n"));
+                        } else if out_type == "error" {
+                            let ename = out.get("ename").and_then(|v| v.as_str()).unwrap_or("Error");
+                            let evalue = out.get("evalue").and_then(|v| v.as_str()).unwrap_or("");
+                            body.push_str(&format!(
+                                "<pre class=\"nb-err\">{}: {}</pre>\n",
+                                escape_html(ename),
+                                escape_html(evalue)
+                            ));
+                        } else if let Some(data) = out.get("data").and_then(|v| v.as_object()) {
+                            if let Some(png) = data.get("image/png").map(|v| json_source_to_string(Some(v))) {
+                                let clean_b64: String = png.chars().filter(|c| !c.is_whitespace()).collect();
+                                body.push_str(&format!(
+                                    "<div class=\"nb-img\"><img src=\"data:image/png;base64,{clean_b64}\" alt=\"Output\"></div>\n"
+                                ));
+                            } else if let Some(jpg) = data.get("image/jpeg").map(|v| json_source_to_string(Some(v))) {
+                                let clean_b64: String = jpg.chars().filter(|c| !c.is_whitespace()).collect();
+                                body.push_str(&format!(
+                                    "<div class=\"nb-img\"><img src=\"data:image/jpeg;base64,{clean_b64}\" alt=\"Output\"></div>\n"
+                                ));
+                            } else if let Some(html_out) = data.get("text/html") {
+                                body.push_str(&format!(
+                                    "<div class=\"nb-html\">{}</div>\n",
+                                    json_source_to_string(Some(html_out))
+                                ));
+                            } else if let Some(plain_out) = data.get("text/plain") {
+                                let txt = escape_html(&json_source_to_string(Some(plain_out)));
+                                body.push_str(&format!("<pre class=\"nb-out\">{txt}</pre>\n"));
+                            }
+                        }
+                    }
+                }
+                body.push_str("</section>\n");
+            }
+        }
+    }
+
+    let doc = format!(
+        "<!doctype html>\n<html lang=\"id\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>Notebook IPYNB</title>\n<style>\nbody{{margin:0;padding:32px 20px;background:#FBF7F0;color:#3D2117;font-family:system-ui,-apple-system,sans-serif;line-height:1.6}}\nmain{{max-width:920px;margin:0 auto}}\n.nb-cell{{background:#FFFFFF;border:1.5px solid #E4CDBA;padding:18px 22px;margin-bottom:14px}}\n.nb-prompt{{font-family:monospace;font-size:12px;font-weight:700;color:#D94F2A;margin-bottom:8px}}\n.nb-src,.nb-out,.nb-err{{margin:0;padding:12px 14px;overflow-x:auto;font-family:ui-monospace,Consolas,monospace;font-size:13px;white-space:pre-wrap}}\n.nb-src{{background:#FBF7F0;border:1px solid #E4CDBA}}\n.nb-out{{background:#F5EADB;margin-top:10px}}\n.nb-err{{background:#FCE8DD;color:#BC3E1C;margin-top:10px}}\n.nb-img img{{max-width:100%;height:auto;margin-top:10px;border:1px solid #E4CDBA}}\nh1,h2,h3{{margin-top:0;color:#3D2117}}\n</style>\n</head>\n<body>\n<main>\n{body}</main>\n</body>\n</html>\n"
+    );
+    Ok(doc.into_bytes())
+}
+
+fn ipynb_to_markdown(bytes: &[u8]) -> Result<Vec<u8>> {
+    let (lang, cells) = parse_notebook(bytes)?;
+    let mut parts = Vec::new();
+    for cell in cells {
+        let cell_type = cell
+            .get("cell_type")
+            .and_then(|v| v.as_str())
+            .unwrap_or("code");
+        let source = json_source_to_string(cell.get("source"));
+        if source.trim().is_empty() {
+            continue;
+        }
+        if cell_type == "markdown" || cell_type == "raw" {
+            parts.push(source.trim_end().to_string());
+        } else {
+            let mut block = format!("```{lang}\n{}\n```", source.trim_end());
+            if let Some(outputs) = cell.get("outputs").and_then(|v| v.as_array()) {
+                let mut text_outs = Vec::new();
+                for out in outputs {
+                    if let Some(t) = out.get("text") {
+                        text_outs.push(json_source_to_string(Some(t)));
+                    } else if let Some(t) = out.pointer("/data/text/plain") {
+                        text_outs.push(json_source_to_string(Some(t)));
+                    }
+                }
+                let merged = text_outs.join("").trim().to_string();
+                if !merged.is_empty() {
+                    block.push_str(&format!("\n\nOutput:\n```text\n{merged}\n```"));
+                }
+            }
+            parts.push(block);
+        }
+    }
+    Ok(parts.join("\n\n").into_bytes())
+}
+
+fn ipynb_to_plain_text(bytes: &[u8]) -> Result<String> {
+    let (_, cells) = parse_notebook(bytes)?;
+    let mut lines = Vec::new();
+    let mut code_idx = 0usize;
+    for cell in cells {
+        let cell_type = cell
+            .get("cell_type")
+            .and_then(|v| v.as_str())
+            .unwrap_or("code");
+        let source = json_source_to_string(cell.get("source"));
+        if source.trim().is_empty() {
+            continue;
+        }
+        if cell_type == "markdown" {
+            lines.push(source.trim_end().to_string());
+            lines.push(String::new());
+        } else {
+            code_idx += 1;
+            let count = cell
+                .get("execution_count")
+                .and_then(|v| v.as_u64())
+                .unwrap_or(code_idx as u64);
+            lines.push(format!("In [{count}]:"));
+            lines.push(source.trim_end().to_string());
+            if let Some(outputs) = cell.get("outputs").and_then(|v| v.as_array()) {
+                for out in outputs {
+                    if let Some(t) = out.get("text") {
+                        let s = json_source_to_string(Some(t));
+                        if !s.trim().is_empty() {
+                            lines.push(format!("Out [{count}]: {}", s.trim_end()));
+                        }
+                    } else if let Some(t) = out.pointer("/data/text/plain") {
+                        let s = json_source_to_string(Some(t));
+                        if !s.trim().is_empty() {
+                            lines.push(format!("Out [{count}]: {}", s.trim_end()));
+                        }
+                    } else if out.pointer("/data/image/png").is_some()
+                        || out.pointer("/data/image/jpeg").is_some()
+                    {
+                        lines.push(format!("Out [{count}]: [Output Gambar]"));
+                    }
+                }
+            }
+            lines.push(String::new());
+        }
+    }
+    Ok(lines.join("\n").trim().to_string())
+}
+
+fn md_to_ipynb(bytes: &[u8]) -> Result<Vec<u8>> {
+    let md = std::str::from_utf8(bytes)
+        .map_err(|_| AtsifyError::InvalidInput("Markdown bukan UTF-8 valid".into()))?;
+    let mut cells = Vec::new();
+    let mut md_buf = String::new();
+    let mut code_buf = String::new();
+    let mut in_code = false;
+    let mut detected_lang = "python".to_string();
+    let mut exec_counter = 1u64;
+
+    for line in md.lines() {
+        let trimmed = line.trim_start();
+        if let Some(after_fence) = trimmed.strip_prefix("```") {
+            if !in_code {
+                if !md_buf.trim().is_empty() {
+                    cells.push(NbCell {
+                        cell_type: "markdown",
+                        source: std::mem::take(&mut md_buf).trim().to_string(),
+                        execution_count: None,
+                    });
+                } else {
+                    md_buf.clear();
+                }
+                let lang = after_fence.trim();
+                if !lang.is_empty() && lang != "text" {
+                    detected_lang = lang.to_string();
+                }
+                in_code = true;
+            } else {
+                cells.push(NbCell {
+                    cell_type: "code",
+                    source: std::mem::take(&mut code_buf).trim_end().to_string(),
+                    execution_count: Some(exec_counter),
+                });
+                exec_counter += 1;
+                in_code = false;
+            }
+        } else if in_code {
+            code_buf.push_str(line);
+            code_buf.push('\n');
+        } else {
+            md_buf.push_str(line);
+            md_buf.push('\n');
+        }
+    }
+
+    if !code_buf.trim().is_empty() {
+        cells.push(NbCell {
+            cell_type: "code",
+            source: code_buf.trim_end().to_string(),
+            execution_count: Some(exec_counter),
+        });
+    }
+    if !md_buf.trim().is_empty() || cells.is_empty() {
+        cells.push(NbCell {
+            cell_type: "markdown",
+            source: md_buf.trim().to_string(),
+            execution_count: None,
+        });
+    }
+
+    build_ipynb_json(cells, &detected_lang)
+}
+
+fn strip_html_tags(html: &str) -> String {
+    let mut out = String::with_capacity(html.len());
+    let mut in_tag = false;
+    for ch in html.chars() {
+        match ch {
+            '<' => in_tag = true,
+            '>' => in_tag = false,
+            _ if !in_tag => out.push(ch),
+            _ => {}
+        }
+    }
+    decode_xml_entities(&out)
+}
+
+fn html_to_markdown(html: &str) -> String {
+    let mut work = html.replace("\r\n", "\n");
+    for (open, prefix) in [
+        ("<h1>", "\n# "),
+        ("<h2>", "\n## "),
+        ("<h3>", "\n### "),
+        ("<h4>", "\n#### "),
+        ("<li>", "\n- "),
+        ("<p>", "\n"),
+        ("<br>", "\n"),
+        ("<br/>", "\n"),
+        ("<br />", "\n"),
+    ] {
+        work = work.replace(open, prefix);
+    }
+    for close in ["</h1>", "</h2>", "</h3>", "</h4>", "</p>", "</li>", "</div>", "</section>"] {
+        work = work.replace(close, "\n");
+    }
+    work = work.replace("<pre><code>", "\n```python\n");
+    work = work.replace("<pre class=\"nb-src\"><code>", "\n```python\n");
+    work = work.replace("</code></pre>", "\n```\n");
+    work = work.replace("<pre>", "\n```text\n");
+    work = work.replace("</pre>", "\n```\n");
+    let stripped = strip_html_tags(&work);
+    let collapsed: Vec<&str> = stripped.lines().map(|l| l.trim_end()).collect();
+    collapsed.join("\n").trim().to_string()
+}
+
+fn html_to_ipynb(bytes: &[u8]) -> Result<Vec<u8>> {
+    let html = std::str::from_utf8(bytes)
+        .map_err(|_| AtsifyError::InvalidInput("HTML bukan UTF-8 valid".into()))?;
+    let md = html_to_markdown(html);
+    md_to_ipynb(md.as_bytes())
+}
+
+fn plain_text_to_ipynb(text: &str) -> Result<Vec<u8>> {
+    let normalized = text.replace("\r\n", "\n");
+    let mut cells: Vec<NbCell> = normalized
+        .split("\n\n")
+        .map(|chunk| chunk.trim())
+        .filter(|chunk| !chunk.is_empty())
+        .map(|chunk| NbCell {
+            cell_type: "markdown",
+            source: chunk.to_string(),
+            execution_count: None,
+        })
+        .collect();
+    if cells.is_empty() {
+        cells.push(NbCell {
+            cell_type: "markdown",
+            source: String::new(),
+            execution_count: None,
+        });
+    }
+    build_ipynb_json(cells, "python")
+}
+
+fn json_to_ipynb(bytes: &[u8]) -> Result<Vec<u8>> {
+    let val: serde_json::Value =
+        serde_json::from_slice(bytes).map_err(|e| AtsifyError::Data(e.to_string()))?;
+    if val.get("cells").is_some_and(|v| v.is_array()) && val.get("nbformat").is_some() {
+        return serde_json::to_vec_pretty(&val).map_err(|e| AtsifyError::Data(e.to_string()));
+    }
+    let pretty =
+        serde_json::to_string_pretty(&val).map_err(|e| AtsifyError::Data(e.to_string()))?;
+    build_ipynb_json(
+        vec![
+            NbCell {
+                cell_type: "markdown",
+                source: "# Data JSON".to_string(),
+                execution_count: None,
+            },
+            NbCell {
+                cell_type: "code",
+                source: format!("data = {pretty}"),
+                execution_count: Some(1),
+            },
+        ],
+        "python",
+    )
+}
+
+fn extract_pdf_text(bytes: &[u8]) -> Result<String> {
+    let doc = Document::load_mem(bytes).map_err(|e| AtsifyError::Pdf(e.to_string()))?;
+    let pages = doc.get_pages();
+    if pages.is_empty() {
+        return Err(AtsifyError::InvalidInput("PDF tidak memiliki halaman".into()));
+    }
+    let mut parts = Vec::new();
+    for (page_num, _) in pages {
+        let extracted = doc.extract_text(&[page_num]).unwrap_or_default();
+        let trimmed = extracted.trim();
+        if trimmed.is_empty() {
+            parts.push(format!("## Halaman {page_num}\n\n[Halaman gambar atau tanpa teks terseleksi]"));
+        } else {
+            parts.push(format!("## Halaman {page_num}\n\n{trimmed}"));
+        }
+    }
+    Ok(parts.join("\n\n"))
+}
+
+fn pdf_to_ipynb(bytes: &[u8]) -> Result<Vec<u8>> {
+    let text = extract_pdf_text(bytes)?;
+    plain_text_to_ipynb(&text)
 }

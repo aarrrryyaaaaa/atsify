@@ -8,9 +8,9 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       manifest: {
-        name: 'Atsify — E-Sign & File Converter Lokal',
+        name: 'Atsify',
         short_name: 'Atsify',
-        description: 'Tanda tangan digital dan konversi file 100% lokal di perangkat tanpa database.',
+        description: 'Tanda tangan digital dan konversi berkas langsung di perangkat Anda.',
         theme_color: '#D94F2A',
         background_color: '#FBF7F0',
         display: 'standalone',
@@ -34,7 +34,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,wasm,svg,png,ico,woff2,mjs}'],
+        globPatterns: ['**/*.{js,css,html,wasm,svg,png,jpg,ico,woff2,mjs}'],
         maximumFileSizeToCacheInBytes: 20 * 1024 * 1024,
       },
     }),

@@ -24,6 +24,7 @@ pub enum Format {
     Md,
     Html,
     Txt,
+    Ipynb,
     Zip,
     Unknown,
 }
@@ -49,6 +50,7 @@ impl Format {
             Format::Md => "md",
             Format::Html => "html",
             Format::Txt => "txt",
+            Format::Ipynb => "ipynb",
             Format::Zip => "zip",
             Format::Unknown => "bin",
         }
@@ -78,6 +80,7 @@ impl Format {
             Format::Md => "text/markdown",
             Format::Html => "text/html",
             Format::Txt => "text/plain",
+            Format::Ipynb => "application/x-ipynb+json",
             Format::Zip => "application/zip",
             Format::Unknown => "application/octet-stream",
         }
@@ -103,6 +106,7 @@ impl Format {
             "md" | "markdown" => Format::Md,
             "html" | "htm" => Format::Html,
             "txt" | "log" => Format::Txt,
+            "ipynb" => Format::Ipynb,
             "zip" => Format::Zip,
             _ => Format::Unknown,
         }
@@ -154,7 +158,7 @@ pub fn detect(name: &str, bytes: &[u8]) -> Format {
         return Format::Zip;
     }
 
-    // Check UTF-8 text markers for SVG/HTML
+    // Check UTF-8 text markers for SVG, HTML, IPYNB notebook JSON, or generic JSON
     if let Ok(text) = std::str::from_utf8(&bytes[..bytes.len().min(1024)]) {
         let trimmed = text.trim_start().to_ascii_lowercase();
         if trimmed.starts_with("<svg") || (trimmed.starts_with("<?xml") && trimmed.contains("<svg")) {
@@ -162,6 +166,19 @@ pub fn detect(name: &str, bytes: &[u8]) -> Format {
         }
         if trimmed.starts_with("<!doctype html") || trimmed.starts_with("<html") {
             return Format::Html;
+        }
+    }
+
+    if let Ok(full_text) = std::str::from_utf8(bytes) {
+        let trimmed_start = full_text.trim_start();
+        if trimmed_start.starts_with('{') {
+            if let Ok(serde_json::Value::Object(map)) =
+                serde_json::from_str::<serde_json::Value>(trimmed_start)
+            {
+                if map.get("cells").is_some_and(|v| v.is_array()) && map.contains_key("nbformat") {
+                    return Format::Ipynb;
+                }
+            }
         }
     }
 
@@ -202,16 +219,17 @@ pub fn supported_targets(src: &str) -> Vec<&'static str> {
     match Format::from_str_ext(src) {
         f if f.is_raster_image() => vec!["png", "jpg", "webp", "bmp", "tiff", "ico", "gif", "pdf"],
         Format::Svg => vec!["png", "jpg", "webp", "pdf"],
-        Format::Docx => vec!["pdf", "txt", "html"],
+        Format::Ipynb => vec!["html", "pdf", "md", "txt", "json", "zip"],
+        Format::Docx => vec!["pdf", "html", "txt", "ipynb"],
         Format::Xlsx => vec!["pdf", "csv", "json", "txt"],
         Format::Pptx => vec!["pdf", "txt", "html"],
-        Format::Pdf => vec!["zip"],
+        Format::Pdf => vec!["ipynb", "txt", "html", "zip"],
         Format::Csv => vec!["json", "txt", "pdf"],
-        Format::Json => vec!["csv", "yaml", "txt", "pdf"],
+        Format::Json => vec!["csv", "yaml", "txt", "pdf", "ipynb"],
         Format::Yaml => vec!["json", "txt", "pdf"],
-        Format::Md => vec!["html", "txt", "pdf"],
-        Format::Txt => vec!["pdf", "html", "md"],
-        Format::Html => vec!["txt", "pdf"],
+        Format::Md => vec!["html", "pdf", "ipynb", "txt"],
+        Format::Txt => vec!["pdf", "html", "md", "ipynb"],
+        Format::Html => vec!["pdf", "ipynb", "txt", "md"],
         Format::Zip => vec!["extract"],
         _ => vec!["zip"],
     }

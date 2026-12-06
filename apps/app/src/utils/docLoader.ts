@@ -75,6 +75,7 @@ const PDF_CONVERTIBLE = new Set([
   'docx',
   'xlsx',
   'pptx',
+  'ipynb',
   'txt',
   'md',
   'csv',

@@ -231,3 +231,69 @@ fn ooxml_docx_and_xlsx_convert_locally() {
     assert!(csv_str.contains("Nama"));
     assert!(csv_str.contains("Arya"));
 }
+
+#[test]
+fn ipynb_bidirectional_conversions() {
+    let nb = serde_json::json!({
+        "cells": [
+            {
+                "cell_type": "markdown",
+                "metadata": {},
+                "source": ["# Analisis Data\n", "Ringkasan eksperimen."]
+            },
+            {
+                "cell_type": "code",
+                "execution_count": 1,
+                "metadata": {},
+                "outputs": [
+                    {
+                        "name": "stdout",
+                        "output_type": "stream",
+                        "text": ["Hasil = 42\n"]
+                    }
+                ],
+                "source": ["x = 21 * 2\n", "print(f'Hasil = {x}')"]
+            }
+        ],
+        "metadata": {
+            "kernelspec": { "display_name": "Python 3", "language": "python", "name": "python3" },
+            "language_info": { "name": "python" }
+        },
+        "nbformat": 4,
+        "nbformat_minor": 5
+    });
+    let nb_bytes = serde_json::to_vec(&nb).unwrap();
+
+    // Auto-detect even if file extension was omitted or masked
+    assert_eq!(detect("notebook.bin", &nb_bytes), Format::Ipynb);
+    assert_eq!(detect("notebook.ipynb", &nb_bytes), Format::Ipynb);
+
+    // IPYNB -> HTML
+    let html_out = convert("notebook.ipynb", &nb_bytes, "html").unwrap();
+    let html_str = std::str::from_utf8(&html_out[0].bytes).unwrap();
+    assert!(html_str.contains("Analisis Data"));
+    assert!(html_str.contains("Hasil = 42"));
+    assert!(html_str.contains("In [1]"));
+
+    // IPYNB -> PDF
+    let pdf_out = convert("notebook.ipynb", &nb_bytes, "pdf").unwrap();
+    let pdf_doc = Document::load_mem(&pdf_out[0].bytes).unwrap();
+    assert!(!pdf_doc.get_pages().is_empty());
+
+    // HTML -> IPYNB
+    let rev_from_html = convert("export.html", &html_out[0].bytes, "ipynb").unwrap();
+    assert_eq!(detect(&rev_from_html[0].name, &rev_from_html[0].bytes), Format::Ipynb);
+
+    // PDF -> IPYNB
+    let rev_from_pdf = convert("export.pdf", &pdf_out[0].bytes, "ipynb").unwrap();
+    assert_eq!(detect(&rev_from_pdf[0].name, &rev_from_pdf[0].bytes), Format::Ipynb);
+    let parsed_back: serde_json::Value = serde_json::from_slice(&rev_from_pdf[0].bytes).unwrap();
+    assert_eq!(parsed_back["nbformat"], 4);
+    assert!(!parsed_back["cells"].as_array().unwrap().is_empty());
+
+    // MD -> IPYNB
+    let md = b"# Judul\n\n```python\nprint('ok')\n```\n";
+    let rev_from_md = convert("notes.md", md, "ipynb").unwrap();
+    let parsed_md: serde_json::Value = serde_json::from_slice(&rev_from_md[0].bytes).unwrap();
+    assert_eq!(parsed_md["cells"].as_array().unwrap().len(), 2);
+}

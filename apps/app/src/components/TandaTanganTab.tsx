@@ -1,45 +1,60 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { getEngine, type Placement } from '../engine';
 import { saveFile } from '../platform/save';
-import type { SignatureItem } from '../vault/store';
 import {
+  addActivityRecord,
+  deleteWorkspaceDoc,
+  saveWorkspaceDoc,
+  type SignatureItem,
+  type StoredPlacement,
+  type WorkspaceDoc,
+} from '../vault/store';
+import {
+  decodeImageBytesToSurface,
   loadAnyDocumentForSigning,
   renderPdfBytesToPages,
   type PageSurface,
 } from '../utils/docLoader';
+import { ShareDocActions } from './ShareDocActions';
 import { SmartSignatureImporter } from './SmartSignatureImporter';
 
 interface TandaTanganTabProps {
   signatures: SignatureItem[];
-  onRefresh: () => Promise<void>;
+  workspaceDocs: WorkspaceDoc[];
+  activeDocId: string | null;
+  onSelectDoc: (id: string | null) => void;
+  onRefreshSignatures: () => Promise<void>;
+  onWorkspaceChanged: () => Promise<void>;
 }
 
-interface ActivePlacement extends Placement {
-  uid: string;
-}
+type QueueFilter = 'all' | 'waiting' | 'done';
 
 const ACCEPTED_DOC_TYPES =
-  '.pdf,.docx,.xlsx,.pptx,.png,.jpg,.jpeg,.webp,.svg,.bmp,.tiff,.txt,.md,.csv,.html,.json,.yaml,.yml';
+  '.pdf,.docx,.xlsx,.pptx,.ipynb,.png,.jpg,.jpeg,.webp,.svg,.bmp,.tiff,.txt,.md,.csv,.html,.json,.yaml,.yml';
 
-export function TandaTanganTab({ signatures, onRefresh }: TandaTanganTabProps) {
-  const [docName, setDocName] = useState<string>('');
-  const [sourceFormat, setSourceFormat] = useState<string>('');
-  const [docBytes, setDocBytes] = useState<Uint8Array | null>(null);
-  const [docKind, setDocKind] = useState<'pdf' | 'image' | null>(null);
+export function TandaTanganTab({
+  signatures,
+  workspaceDocs,
+  activeDocId,
+  onSelectDoc,
+  onRefreshSignatures,
+  onWorkspaceChanged,
+}: TandaTanganTabProps) {
+  const [queueFilter, setQueueFilter] = useState<QueueFilter>('all');
   const [pages, setPages] = useState<PageSurface[]>([]);
   const [currentPage, setCurrentPage] = useState(0);
   const [zoom, setZoom] = useState(1.0);
   const [exportFmt, setExportFmt] = useState<'pdf' | 'png'>('pdf');
 
-  const [placements, setPlacements] = useState<ActivePlacement[]>([]);
+  const [placements, setPlacements] = useState<StoredPlacement[]>([]);
   const [selectedUid, setSelectedUid] = useState<string | null>(null);
-  const [shaResult, setShaResult] = useState<string | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [dragOverDoc, setDragOverDoc] = useState(false);
   const [showSigImporter, setShowSigImporter] = useState(false);
+  const [showSharePanel, setShowSharePanel] = useState(false);
 
-  // Final flattened signed preview state
+  const [signedShareBytes, setSignedShareBytes] = useState<Uint8Array | undefined>(undefined);
   const [finalPreviewPages, setFinalPreviewPages] = useState<PageSurface[]>([]);
   const [finalPreviewIdx, setFinalPreviewIdx] = useState(0);
   const [finalSignedOut, setFinalSignedOut] = useState<{
@@ -53,6 +68,8 @@ export function TandaTanganTab({ signatures, onRefresh }: TandaTanganTabProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const stageContainerRef = useRef<HTMLDivElement | null>(null);
   const [stageAvailWidth, setStageAvailWidth] = useState<number>(660);
+
+  const activeDoc = workspaceDocs.find((d) => d.id === activeDocId) ?? null;
 
   useEffect(() => {
     const urls: Record<string, string> = {};
@@ -79,25 +96,116 @@ export function TandaTanganTab({ signatures, onRefresh }: TandaTanganTabProps) {
     return () => ro.disconnect();
   }, []);
 
-  async function handleIngestDocument(name: string, bytes: Uint8Array) {
+  const hydrateDocPages = useCallback(async (doc: WorkspaceDoc | null) => {
+    if (!doc) {
+      setPages([]);
+      setPlacements([]);
+      setSelectedUid(null);
+      setSignedShareBytes(undefined);
+      setShowSharePanel(false);
+      return;
+    }
+
     setBusy(true);
-    setStatusMsg(null);
-    setShaResult(null);
-    setPlacements([]);
-    setSelectedUid(null);
     setFinalPreviewPages([]);
     setFinalSignedOut(null);
+    setSelectedUid(null);
     try {
-      const loaded = await loadAnyDocumentForSigning(name, bytes);
-      setDocName(loaded.docName);
-      setSourceFormat(loaded.sourceFormat.toUpperCase());
-      setDocBytes(loaded.signableBytes);
-      setDocKind(loaded.signableKind);
-      setPages(loaded.pages);
+      const rawBytes = new Uint8Array(await doc.signableBytes.arrayBuffer());
+      const rendered =
+        doc.signableKind === 'pdf'
+          ? await renderPdfBytesToPages(rawBytes, 1.75)
+          : [await decodeImageBytesToSurface(rawBytes, 'image/png')];
+
+      setPages(rendered);
       setCurrentPage(0);
       setZoom(1.0);
+      setPlacements(doc.placements || []);
+
+      if (doc.signedBytes) {
+        setSignedShareBytes(new Uint8Array(await doc.signedBytes.arrayBuffer()));
+      } else {
+        setSignedShareBytes(undefined);
+      }
+      setShowSharePanel(doc.status === 'done');
+    } catch (err) {
+      setStatusMsg(`Gagal memuat pratinjau dokumen: ${String(err)}`);
+    } finally {
+      setBusy(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void hydrateDocPages(activeDoc);
+  }, [activeDocId, hydrateDocPages]);
+
+  async function persistPlacementsForActive(nextPlacements: StoredPlacement[]) {
+    if (!activeDoc) return;
+    await saveWorkspaceDoc({
+      ...activeDoc,
+      placements: nextPlacements,
+      updatedAt: Date.now(),
+    });
+    await onWorkspaceChanged();
+  }
+
+  async function ingestManyFiles(files: FileList | File[]) {
+    const arr = Array.from(files);
+    if (arr.length === 0) return;
+
+    setBusy(true);
+    setStatusMsg(null);
+    let firstCreatedId: string | null = null;
+    let loadedCount = 0;
+
+    try {
+      for (const file of arr) {
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        const loaded = await loadAnyDocumentForSigning(file.name, bytes);
+        const signCopy = new Uint8Array(loaded.signableBytes.byteLength);
+        signCopy.set(loaded.signableBytes);
+
+        const newDoc: WorkspaceDoc = {
+          id: `doc-${crypto.randomUUID()}`,
+          name: loaded.docName,
+          sourceFormat: loaded.sourceFormat.toUpperCase(),
+          signableKind: loaded.signableKind,
+          signableBytes: new Blob([signCopy], {
+            type: loaded.signableKind === 'pdf' ? 'application/pdf' : 'image/png',
+          }),
+          pageCount: loaded.pages.length,
+          fileSize: bytes.byteLength,
+          status: 'waiting',
+          placements: [],
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+        };
+
+        await saveWorkspaceDoc(newDoc);
+        await addActivityRecord({
+          type: 'opened',
+          docName: loaded.docName,
+          sourceFormat: loaded.sourceFormat,
+          fileSize: bytes.byteLength,
+          pageCount: loaded.pages.length,
+          workspaceDocId: newDoc.id,
+        });
+
+        if (!firstCreatedId) {
+          firstCreatedId = newDoc.id;
+        }
+        loadedCount += 1;
+      }
+
+      await onWorkspaceChanged();
+      if (firstCreatedId) {
+        onSelectDoc(firstCreatedId);
+      }
+      setQueueFilter('all');
       setStatusMsg(
-        `Dokumen "${loaded.docName}" (${loaded.pages.length} halaman) siap ditandatangani.`,
+        loadedCount === 1
+          ? `1 dokumen ditambahkan ke daftar Menunggu.`
+          : `${loadedCount} dokumen berhasil diimpor ke daftar Menunggu.`,
       );
     } catch (err) {
       setStatusMsg(`Gagal membuka dokumen: ${String(err)}`);
@@ -107,17 +215,16 @@ export function TandaTanganTab({ signatures, onRefresh }: TandaTanganTabProps) {
   }
 
   async function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    await handleIngestDocument(file.name, bytes);
-    e.target.value = '';
+    if (e.target.files && e.target.files.length > 0) {
+      await ingestManyFiles(e.target.files);
+      e.target.value = '';
+    }
   }
 
   function addPlacementFromVault(sig: SignatureItem) {
     if (!pages[currentPage]) return;
     const uid = `pl-${crypto.randomUUID()}`;
-    const item: ActivePlacement = {
+    const item: StoredPlacement = {
       uid,
       page: currentPage,
       x: 0.34,
@@ -127,8 +234,10 @@ export function TandaTanganTab({ signatures, onRefresh }: TandaTanganTabProps) {
       rotation: 0,
       asset_id: sig.id,
     };
-    setPlacements((prev) => [...prev, item]);
+    const next = [...placements, item];
+    setPlacements(next);
     setSelectedUid(uid);
+    void persistPlacementsForActive(next);
   }
 
   function startDragOrResize(
@@ -147,12 +256,13 @@ export function TandaTanganTab({ signatures, onRefresh }: TandaTanganTabProps) {
     const startY = e.clientY;
     const initial = placements.find((p) => p.uid === uid);
     if (!initial) return;
+    let latestList = placements;
 
     function onMove(ev: PointerEvent) {
       const dx = (ev.clientX - startX) / rect.width;
       const dy = (ev.clientY - startY) / rect.height;
-      setPlacements((prev) =>
-        prev.map((p) => {
+      setPlacements((prev) => {
+        latestList = prev.map((p) => {
           if (p.uid !== uid) return p;
           if (mode === 'move') {
             return {
@@ -166,14 +276,16 @@ export function TandaTanganTab({ signatures, onRefresh }: TandaTanganTabProps) {
             w: Math.max(0.08, Math.min(1 - p.x, initial!.w + dx)),
             h: Math.max(0.05, Math.min(1 - p.y, initial!.h + dy)),
           };
-        }),
-      );
+        });
+        return latestList;
+      });
     }
 
     function onUp() {
       target.removeEventListener('pointermove', onMove);
       target.removeEventListener('pointerup', onUp);
       target.removeEventListener('pointercancel', onUp);
+      void persistPlacementsForActive(latestList);
     }
     target.addEventListener('pointermove', onMove);
     target.addEventListener('pointerup', onUp);
@@ -182,33 +294,38 @@ export function TandaTanganTab({ signatures, onRefresh }: TandaTanganTabProps) {
 
   function rotateSelected(delta: number) {
     if (!selectedUid) return;
-    setPlacements((prev) =>
-      prev.map((p) =>
-        p.uid === selectedUid ? { ...p, rotation: (p.rotation + delta + 360) % 360 } : p,
-      ),
+    const next = placements.map((p) =>
+      p.uid === selectedUid ? { ...p, rotation: (p.rotation + delta + 360) % 360 } : p,
     );
+    setPlacements(next);
+    void persistPlacementsForActive(next);
   }
 
   function applyToAllPages() {
     const sel = placements.find((p) => p.uid === selectedUid);
     if (!sel || pages.length <= 1) return;
-    const clones: ActivePlacement[] = [];
+    const clones: StoredPlacement[] = [];
     for (let i = 0; i < pages.length; i++) {
       if (i === sel.page) continue;
       clones.push({ ...sel, uid: `pl-${crypto.randomUUID()}`, page: i });
     }
-    setPlacements((prev) => [...prev, ...clones]);
+    const next = [...placements, ...clones];
+    setPlacements(next);
+    void persistPlacementsForActive(next);
     setStatusMsg(`Tanda tangan diterapkan ke seluruh ${pages.length} halaman.`);
   }
 
   function deleteSelected() {
     if (!selectedUid) return;
-    setPlacements((prev) => prev.filter((p) => p.uid !== selectedUid));
+    const next = placements.filter((p) => p.uid !== selectedUid);
+    setPlacements(next);
     setSelectedUid(null);
+    void persistPlacementsForActive(next);
   }
 
   async function buildSignedOutput() {
-    if (!docBytes || !docKind || placements.length === 0) return null;
+    if (!activeDoc || placements.length === 0) return null;
+    const docBytes = new Uint8Array(await activeDoc.signableBytes.arrayBuffer());
     const assets: Record<string, Uint8Array> = {};
     for (const p of placements) {
       if (!assets[p.asset_id]) {
@@ -219,15 +336,15 @@ export function TandaTanganTab({ signatures, onRefresh }: TandaTanganTabProps) {
       }
     }
     const cleanPlacements: Placement[] = placements.map(({ uid: _uid, ...rest }) => rest);
-    const outType = docKind === 'pdf' ? 'pdf' : exportFmt;
+    const outType = activeDoc.signableKind === 'pdf' ? 'pdf' : exportFmt;
     const result =
-      docKind === 'pdf'
+      activeDoc.signableKind === 'pdf'
         ? await getEngine().signPdf(docBytes, cleanPlacements, assets)
         : await getEngine().signImage(docBytes, cleanPlacements, assets, outType);
 
     const ext = outType === 'png' ? 'png' : 'pdf';
     const mime = ext === 'png' ? 'image/png' : 'application/pdf';
-    const outName = docName.replace(/\.[^.]+$/, '') + `-signed.${ext}`;
+    const outName = activeDoc.name.replace(/\.[^.]+$/, '') + `-signed.${ext}`;
     return {
       name: outName,
       mime,
@@ -235,6 +352,45 @@ export function TandaTanganTab({ signatures, onRefresh }: TandaTanganTabProps) {
       sha256: result.sha256,
       ext,
     };
+  }
+
+  async function commitDoneDocument(built: {
+    name: string;
+    mime: string;
+    bytes: Uint8Array;
+    sha256: string;
+  }) {
+    if (!activeDoc) return;
+    const copy = new Uint8Array(built.bytes.byteLength);
+    copy.set(built.bytes);
+    const now = Date.now();
+    await saveWorkspaceDoc({
+      ...activeDoc,
+      status: 'done',
+      placements,
+      signedBytes: new Blob([copy], { type: built.mime }),
+      signedName: built.name,
+      signedMime: built.mime,
+      sha256: built.sha256,
+      updatedAt: now,
+      signedAt: now,
+    });
+    await addActivityRecord({
+      type: 'signed',
+      docName: activeDoc.name,
+      sourceFormat: activeDoc.sourceFormat.toLowerCase(),
+      targetFormat: built.mime.includes('png') ? 'png' : 'pdf',
+      outputName: built.name,
+      outputMime: built.mime,
+      fileSize: built.bytes.byteLength,
+      pageCount: activeDoc.pageCount,
+      sha256: built.sha256,
+      workspaceDocId: activeDoc.id,
+      rawBytes: built.bytes,
+    });
+    setSignedShareBytes(built.bytes);
+    setShowSharePanel(true);
+    await onWorkspaceChanged();
   }
 
   async function handlePreviewSigned() {
@@ -265,7 +421,6 @@ export function TandaTanganTab({ signatures, onRefresh }: TandaTanganTabProps) {
       });
       setFinalPreviewPages(rendered);
       setFinalPreviewIdx(Math.min(currentPage, Math.max(0, rendered.length - 1)));
-      setShaResult(built.sha256);
     } catch (err) {
       setStatusMsg(`Gagal membuat pratinjau hasil akhir: ${String(err)}`);
     } finally {
@@ -273,21 +428,38 @@ export function TandaTanganTab({ signatures, onRefresh }: TandaTanganTabProps) {
     }
   }
 
-  async function finalizeAndSave() {
+  async function finalizeAndSave(alsoDownload = true) {
     setBusy(true);
     setStatusMsg(null);
     try {
       const built = await buildSignedOutput();
       if (!built) return;
-      setShaResult(built.sha256);
-      setStatusMsg(`Dokumen "${built.name}" berhasil ditandatangani.`);
-      await saveFile(built.name, built.bytes, built.mime);
+      await commitDoneDocument(built);
+      setStatusMsg(`Dokumen "${built.name}" selesai ditandatangani & masuk ke daftar Selesai.`);
+      if (alsoDownload) {
+        await saveFile(built.name, built.bytes, built.mime);
+      }
     } catch (err) {
       setStatusMsg(`Gagal menandatangani dokumen: ${String(err)}`);
     } finally {
       setBusy(false);
     }
   }
+
+  async function handleRemoveWorkspaceDoc(doc: WorkspaceDoc) {
+    await deleteWorkspaceDoc(doc.id);
+    if (activeDocId === doc.id) {
+      const remaining = workspaceDocs.filter((d) => d.id !== doc.id);
+      onSelectDoc(remaining[0]?.id ?? null);
+    }
+    await onWorkspaceChanged();
+  }
+
+  const waitingCount = workspaceDocs.filter((d) => d.status === 'waiting').length;
+  const doneCount = workspaceDocs.filter((d) => d.status === 'done').length;
+  const visibleDocs = workspaceDocs.filter((d) =>
+    queueFilter === 'all' ? true : d.status === queueFilter,
+  );
 
   const activePage = pages[currentPage];
   const pagePlacements = placements.filter((p) => p.page === currentPage);
@@ -307,9 +479,8 @@ export function TandaTanganTab({ signatures, onRefresh }: TandaTanganTabProps) {
       onDrop={(e) => {
         e.preventDefault();
         setDragOverDoc(false);
-        const file = e.dataTransfer.files?.[0];
-        if (file) {
-          void file.arrayBuffer().then((buf) => handleIngestDocument(file.name, new Uint8Array(buf)));
+        if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+          void ingestManyFiles(e.dataTransfer.files);
         }
       }}
     >
@@ -320,6 +491,7 @@ export function TandaTanganTab({ signatures, onRefresh }: TandaTanganTabProps) {
             Import Dokumen
             <input
               type="file"
+              multiple
               accept={ACCEPTED_DOC_TYPES}
               onChange={(e) => void handleFileSelect(e)}
               style={{ display: 'none' }}
@@ -332,14 +504,14 @@ export function TandaTanganTab({ signatures, onRefresh }: TandaTanganTabProps) {
           >
             + Import TTD (Gambar / PDF)
           </button>
-          {docName && (
-            <span className="para-badge">
-              {docName} {sourceFormat ? `· ${sourceFormat}` : ''}
+          {activeDoc && (
+            <span className={`para-badge ${activeDoc.status === 'done' ? 'para-badge--solid' : ''}`}>
+              {activeDoc.status === 'done' ? 'Selesai' : 'Menunggu'} · {activeDoc.name}
             </span>
           )}
         </div>
 
-        {activePage && (
+        {activePage && activeDoc && (
           <div className="action-toolbar__group">
             {selectedUid && (
               <>
@@ -366,21 +538,112 @@ export function TandaTanganTab({ signatures, onRefresh }: TandaTanganTabProps) {
               type="button"
               className="para-btn para-btn--secondary"
               onClick={() => void handlePreviewSigned()}
-              disabled={busy || !docBytes || placements.length === 0}
+              disabled={busy || placements.length === 0}
             >
               Pratinjau Hasil
             </button>
             <button
               type="button"
               className="para-btn para-btn--warm"
-              onClick={() => void finalizeAndSave()}
-              disabled={busy || !docBytes || placements.length === 0}
+              onClick={() => void finalizeAndSave(true)}
+              disabled={busy || placements.length === 0}
             >
               {busy ? 'Memproses...' : 'Simpan & Unduh'}
             </button>
+            {activeDoc.status === 'done' && (
+              <button
+                type="button"
+                className={`para-btn para-btn--secondary ${showSharePanel ? 'para-tab--active' : ''}`}
+                onClick={() => setShowSharePanel((v) => !v)}
+              >
+                Bagikan
+              </button>
+            )}
           </div>
         )}
       </div>
+
+      {/* Multi-Document Waiting / Done Queue Bar */}
+      {workspaceDocs.length > 0 && (
+        <div className="section-panel doc-queue-bar">
+          <div className="doc-queue-bar__filters">
+            <button
+              type="button"
+              className={`para-tab para-tab--sm ${queueFilter === 'all' ? 'para-tab--active' : ''}`}
+              onClick={() => setQueueFilter('all')}
+            >
+              Semua ({workspaceDocs.length})
+            </button>
+            <button
+              type="button"
+              className={`para-tab para-tab--sm ${queueFilter === 'waiting' ? 'para-tab--active' : ''}`}
+              onClick={() => setQueueFilter('waiting')}
+            >
+              Menunggu ({waitingCount})
+            </button>
+            <button
+              type="button"
+              className={`para-tab para-tab--sm ${queueFilter === 'done' ? 'para-tab--active' : ''}`}
+              onClick={() => setQueueFilter('done')}
+            >
+              Selesai ({doneCount})
+            </button>
+          </div>
+
+          <div className="doc-queue-bar__list">
+            {visibleDocs.length === 0 ? (
+              <span style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}>
+                Tidak ada dokumen pada kelompok ini.
+              </span>
+            ) : (
+              visibleDocs.map((doc) => {
+                const isSelected = doc.id === activeDoc?.id;
+                return (
+                  <div
+                    key={doc.id}
+                    className={`doc-queue-chip ${isSelected ? 'doc-queue-chip--active' : ''}`}
+                  >
+                    <button
+                      type="button"
+                      className="doc-queue-chip__select"
+                      onClick={() => onSelectDoc(doc.id)}
+                    >
+                      <span
+                        className={`doc-queue-chip__status ${doc.status === 'done' ? 'doc-queue-chip__status--done' : ''}`}
+                      >
+                        {doc.status === 'done' ? 'Selesai' : 'Menunggu'}
+                      </span>
+                      <span className="doc-queue-chip__name">{doc.name}</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="doc-queue-chip__remove"
+                      onClick={() => void handleRemoveWorkspaceDoc(doc)}
+                      title={`Hapus ${doc.name} dari daftar`}
+                      aria-label={`Hapus ${doc.name}`}
+                    >
+                      ×
+                    </button>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Quick Share Panel for Completed Signed Document */}
+      {activeDoc && activeDoc.status === 'done' && showSharePanel && (
+        <div className="section-panel">
+          <ShareDocActions
+            docTitle={activeDoc.signedName || activeDoc.name}
+            kind="signed"
+            sha256={activeDoc.sha256}
+            fileBytes={signedShareBytes}
+            fileMime={activeDoc.signedMime}
+          />
+        </div>
+      )}
 
       {/* Collapsible Smart Signature Importer */}
       {showSigImporter && (
@@ -390,7 +653,7 @@ export function TandaTanganTab({ signatures, onRefresh }: TandaTanganTabProps) {
             onClose={() => setShowSigImporter(false)}
             onSaved={async () => {
               setStatusMsg('Tanda tangan baru siap digunakan di panel Brankas.');
-              await onRefresh();
+              await onRefreshSignatures();
             }}
           />
         </div>
@@ -399,9 +662,9 @@ export function TandaTanganTab({ signatures, onRefresh }: TandaTanganTabProps) {
       {statusMsg && (
         <div className="para-strip">
           <span style={{ fontSize: 13 }}>{statusMsg}</span>
-          {shaResult && (
+          {activeDoc?.sha256 && (
             <span className="para-badge para-badge--solid" style={{ wordBreak: 'break-all' }}>
-              SHA-256: {shaResult.slice(0, 16)}...
+              SHA-256: {activeDoc.sha256.slice(0, 16)}
             </span>
           )}
         </div>
@@ -409,7 +672,6 @@ export function TandaTanganTab({ signatures, onRefresh }: TandaTanganTabProps) {
 
       {/* Workspace 3 kolom desktop -> 2 kolom tablet -> stack mobile */}
       <div className="sign-workspace">
-        {/* Thumbnails (vertical sidebar desktop, horizontal filmstrip mobile, hidden when empty on mobile) */}
         <div className={`section-panel page-strip-panel ${pages.length === 0 ? 'page-strip-panel--empty' : ''}`}>
           <div className="page-strip__title">Halaman ({pages.length})</div>
           <div className="page-strip__list">
@@ -479,7 +741,7 @@ export function TandaTanganTab({ signatures, onRefresh }: TandaTanganTabProps) {
                 >
                   +
                 </button>
-                {docKind === 'image' && (
+                {activeDoc?.signableKind === 'image' && (
                   <button
                     type="button"
                     className="para-tab para-tab--sm"
@@ -500,13 +762,14 @@ export function TandaTanganTab({ signatures, onRefresh }: TandaTanganTabProps) {
               <div className="doc-empty-dropzone">
                 <h2 style={{ marginBottom: 8 }}>Buka Dokumen untuk Ditandatangani</h2>
                 <p style={{ color: 'var(--text-secondary)', fontSize: 14, maxWidth: 460, margin: '0 auto 20px' }}>
-                  Tarik berkas ke sini atau pilih dari perangkat. Mendukung PDF, DOCX, XLSX, PPTX, gambar, dan berkas teks.
+                  Tarik satu atau beberapa berkas ke sini sekaligus. Mendukung PDF, DOCX, XLSX, PPTX, IPYNB, gambar, dan berkas teks.
                 </p>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'center' }}>
                   <label className="para-btn" style={{ cursor: 'pointer' }}>
                     Pilih Dokumen
                     <input
                       type="file"
+                      multiple
                       accept={ACCEPTED_DOC_TYPES}
                       onChange={(e) => void handleFileSelect(e)}
                       style={{ display: 'none' }}
@@ -523,7 +786,7 @@ export function TandaTanganTab({ signatures, onRefresh }: TandaTanganTabProps) {
               </div>
             ) : (
               <div
-                key={`${docName}-${currentPage}`}
+                key={`${activeDoc?.id}-${currentPage}`}
                 ref={stageRef}
                 className="doc-page-box doc-page-box--anim"
                 style={{
@@ -625,7 +888,7 @@ export function TandaTanganTab({ signatures, onRefresh }: TandaTanganTabProps) {
         </div>
       </div>
 
-      {/* Modal Pratinjau Hasil Akhir Dokumen Bertanda Tangan */}
+      {/* Modal Pratinjau Hasil Akhir + Kirim Langsung ke WhatsApp/Email/Telegram */}
       {finalSignedOut && finalPreviewPages.length > 0 && (
         <div className="preview-modal-backdrop" role="dialog" aria-modal="true" aria-label="Pratinjau Dokumen Bertanda Tangan">
           <div className="preview-modal">
@@ -643,9 +906,13 @@ export function TandaTanganTab({ signatures, onRefresh }: TandaTanganTabProps) {
                 <button
                   type="button"
                   className="para-btn para-btn--warm"
-                  onClick={() => void saveFile(finalSignedOut.name, finalSignedOut.bytes, finalSignedOut.mime)}
+                  onClick={async () => {
+                    await commitDoneDocument(finalSignedOut);
+                    await saveFile(finalSignedOut.name, finalSignedOut.bytes, finalSignedOut.mime);
+                    setStatusMsg(`Dokumen "${finalSignedOut.name}" berhasil disimpan & ditandai Selesai.`);
+                  }}
                 >
-                  Unduh File Ini
+                  Simpan &amp; Unduh
                 </button>
                 <button
                   type="button"
@@ -660,8 +927,17 @@ export function TandaTanganTab({ signatures, onRefresh }: TandaTanganTabProps) {
               </div>
             </div>
 
+            <ShareDocActions
+              compact
+              docTitle={finalSignedOut.name}
+              kind="signed"
+              sha256={finalSignedOut.sha256}
+              fileBytes={finalSignedOut.bytes}
+              fileMime={finalSignedOut.mime}
+            />
+
             {finalPreviewPages.length > 1 && (
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, padding: '10px 0' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, padding: '6px 0' }}>
                 <button
                   type="button"
                   className="para-tab para-tab--sm"
