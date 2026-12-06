@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { getEngine, type OutFile } from '../engine';
 import { saveFile } from '../platform/save';
 import { addActivityRecord } from '../vault/store';
@@ -6,6 +6,8 @@ import { ShareDocActions } from './ShareDocActions';
 
 interface KonversiTabProps {
   onHistoryChanged?: () => Promise<void>;
+  incomingFiles?: File[] | null;
+  onIncomingConsumed?: () => void;
 }
 
 interface QueueItem {
@@ -49,13 +51,17 @@ function labelForFormat(ext: string): string {
   return FORMAT_LABELS[ext.toLowerCase()] || `${ext.toUpperCase()} — Berkas`;
 }
 
-export function KonversiTab({ onHistoryChanged }: KonversiTabProps) {
+export function KonversiTab({
+  onHistoryChanged,
+  incomingFiles,
+  onIncomingConsumed,
+}: KonversiTabProps) {
   const [queue, setQueue] = useState<QueueItem[]>([]);
   const [busyAll, setBusyAll] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const [openShareId, setOpenShareId] = useState<string | null>(null);
 
-  async function enqueueFiles(fileList: FileList | null) {
+  async function enqueueFiles(fileList: FileList | File[] | null) {
     if (!fileList || fileList.length === 0) return;
     const engine = getEngine();
     const added: QueueItem[] = [];
@@ -77,6 +83,14 @@ export function KonversiTab({ onHistoryChanged }: KonversiTabProps) {
     }
     setQueue((prev) => [...prev, ...added]);
   }
+
+  useEffect(() => {
+    if (incomingFiles && incomingFiles.length > 0) {
+      void enqueueFiles(incomingFiles).finally(() => {
+        onIncomingConsumed?.();
+      });
+    }
+  }, [incomingFiles]);
 
   function setTarget(id: string, tgt: string) {
     setQueue((prev) =>

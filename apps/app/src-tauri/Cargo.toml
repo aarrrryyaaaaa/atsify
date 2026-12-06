@@ -25,4 +25,5 @@ tauri = { version = "2.13.0", features = [] }
 tauri-plugin-log = "2"
 tauri-plugin-dialog = "2"
 tauri-plugin-fs = "2"
+base64 = "0.22"
 atsify-core = { path = "../../../crates/atsify-core" }

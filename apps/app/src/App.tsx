@@ -6,11 +6,15 @@ import { TandaTanganTab } from './components/TandaTanganTab';
 import { KonversiTab } from './components/KonversiTab';
 import { RiwayatTab } from './components/RiwayatTab';
 import { BantuanTab } from './components/BantuanTab';
+import { subscribeIncomingLaunches, type IncomingLaunchBatch } from './platform/launchReceiver';
+import { loadAnyDocumentForSigning } from './utils/docLoader';
 import {
+  addActivityRecord,
   listActivityHistory,
   listSignatures,
   listWorkspaceDocs,
   requestPersistentStorage,
+  saveWorkspaceDoc,
   type ActivityItem,
   type SignatureItem,
   type WorkspaceDoc,
@@ -26,6 +30,9 @@ export function App() {
   const [history, setHistory] = useState<ActivityItem[]>([]);
   const [engineReady, setEngineReady] = useState(false);
   const [showSplash, setShowSplash] = useState(true);
+  const [pendingConvertFiles, setPendingConvertFiles] = useState<File[] | null>(null);
+  const [openChoiceFiles, setOpenChoiceFiles] = useState<File[] | null>(null);
+  const [importingExternal, setImportingExternal] = useState(false);
 
   const refreshSignatures = useCallback(async () => {
     const list = await listSignatures();
@@ -47,6 +54,67 @@ export function App() {
     setHistory(acts);
   }, []);
 
+  const importExternalFilesToESign = useCallback(
+    async (files: File[]) => {
+      if (files.length === 0) {
+        setActiveTab('ttd');
+        return;
+      }
+      setImportingExternal(true);
+      let firstCreatedId: string | null = null;
+      try {
+        for (const file of files) {
+          const bytes = new Uint8Array(await file.arrayBuffer());
+          const loaded = await loadAnyDocumentForSigning(file.name, bytes);
+          const signCopy = new Uint8Array(loaded.signableBytes.byteLength);
+          signCopy.set(loaded.signableBytes);
+
+          const newDoc: WorkspaceDoc = {
+            id: `doc-${crypto.randomUUID()}`,
+            name: loaded.docName,
+            sourceFormat: loaded.sourceFormat.toUpperCase(),
+            signableKind: loaded.signableKind,
+            signableBytes: new Blob([signCopy], {
+              type: loaded.signableKind === 'pdf' ? 'application/pdf' : 'image/png',
+            }),
+            pageCount: loaded.pages.length,
+            fileSize: bytes.byteLength,
+            status: 'waiting',
+            placements: [],
+            createdAt: Date.now(),
+            updatedAt: Date.now(),
+          };
+
+          await saveWorkspaceDoc(newDoc);
+          await addActivityRecord({
+            type: 'opened',
+            docName: loaded.docName,
+            sourceFormat: loaded.sourceFormat,
+            fileSize: bytes.byteLength,
+            pageCount: loaded.pages.length,
+            workspaceDocId: newDoc.id,
+          });
+
+          if (!firstCreatedId) {
+            firstCreatedId = newDoc.id;
+          }
+        }
+        await refreshWorkspace();
+        if (firstCreatedId) {
+          setActiveDocId(firstCreatedId);
+        }
+        setActiveTab('ttd');
+      } catch {
+        // Fallback to Konversi if file is an archive (.zip) or non-renderable binary
+        setPendingConvertFiles(files);
+        setActiveTab('konversi');
+      } finally {
+        setImportingExternal(false);
+      }
+    },
+    [refreshWorkspace],
+  );
+
   useEffect(() => {
     void requestPersistentStorage();
     Promise.all([
@@ -57,6 +125,23 @@ export function App() {
       setEngineReady(true);
     });
   }, [refreshSignatures, refreshWorkspace]);
+
+  useEffect(() => {
+    if (!engineReady) return;
+    const unsubscribe = subscribeIncomingLaunches(async (batch: IncomingLaunchBatch) => {
+      if (batch.mode === 'esign') {
+        await importExternalFilesToESign(batch.files);
+      } else if (batch.mode === 'convert') {
+        if (batch.files.length > 0) {
+          setPendingConvertFiles(batch.files);
+        }
+        setActiveTab('konversi');
+      } else if (batch.files.length > 0) {
+        setOpenChoiceFiles(batch.files);
+      }
+    });
+    return unsubscribe;
+  }, [engineReady, importExternalFilesToESign]);
 
   const existingDocIds = useMemo(
     () => new Set(workspaceDocs.map((d) => d.id)),
@@ -146,7 +231,13 @@ export function App() {
             {activeTab === 'brankas' && (
               <BrankasTab signatures={signatures} onRefresh={refreshSignatures} />
             )}
-            {activeTab === 'konversi' && <KonversiTab onHistoryChanged={refreshHistory} />}
+            {activeTab === 'konversi' && (
+              <KonversiTab
+                onHistoryChanged={refreshHistory}
+                incomingFiles={pendingConvertFiles}
+                onIncomingConsumed={() => setPendingConvertFiles(null)}
+              />
+            )}
             {activeTab === 'riwayat' && (
               <RiwayatTab
                 history={history}
@@ -190,6 +281,84 @@ export function App() {
           </button>
         </nav>
       </div>
+
+      {openChoiceFiles && openChoiceFiles.length > 0 && (
+        <div
+          className="preview-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Buka berkas dengan Atsify"
+          onClick={() => {
+            if (!importingExternal) setOpenChoiceFiles(null);
+          }}
+        >
+          <div
+            className="preview-modal"
+            style={{ width: 'min(480px, 100%)', padding: 22 }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+              <h3 style={{ margin: 0, fontSize: 17 }}>Buka dengan Atsify</h3>
+              <button
+                type="button"
+                className="para-btn para-btn--secondary para-btn--sm"
+                disabled={importingExternal}
+                onClick={() => setOpenChoiceFiles(null)}
+              >
+                Tutup
+              </button>
+            </div>
+            <p style={{ margin: '0 0 12px', fontSize: 13.5, color: 'var(--text-secondary)' }}>
+              Pilih tindakan untuk berkas yang baru dibuka:
+            </p>
+            <div
+              style={{
+                background: 'var(--bg-subtle)',
+                border: '1px solid var(--border-hairline)',
+                padding: '10px 12px',
+                marginBottom: 18,
+                maxHeight: 110,
+                overflowY: 'auto',
+                fontSize: 13,
+                fontWeight: 600,
+              }}
+            >
+              {openChoiceFiles.map((f, i) => (
+                <div key={`${f.name}-${i}`} style={{ wordBreak: 'break-word' }}>
+                  {f.name}
+                </div>
+              ))}
+            </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+              <button
+                type="button"
+                className="para-btn"
+                disabled={importingExternal}
+                onClick={async () => {
+                  const files = openChoiceFiles;
+                  setOpenChoiceFiles(null);
+                  await importExternalFilesToESign(files);
+                }}
+              >
+                {importingExternal ? 'Memuat...' : 'E-Sign Dokumen'}
+              </button>
+              <button
+                type="button"
+                className="para-btn para-btn--warm"
+                disabled={importingExternal}
+                onClick={() => {
+                  const files = openChoiceFiles;
+                  setOpenChoiceFiles(null);
+                  setPendingConvertFiles(files);
+                  setActiveTab('konversi');
+                }}
+              >
+                Convert File
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }

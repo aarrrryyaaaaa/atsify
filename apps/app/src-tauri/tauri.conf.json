@@ -35,6 +35,43 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
+    "windows": {
+      "nsis": {
+        "installerHooks": "nsis/hooks.nsh"
+      }
+    },
+    "fileAssociations": [
+      {
+        "ext": ["pdf"],
+        "name": "Atsify PDF Document",
+        "description": "Dokumen PDF (Atsify E-Sign dan Konversi)",
+        "mimeType": "application/pdf"
+      },
+      {
+        "ext": ["docx", "xlsx", "pptx"],
+        "name": "Atsify Office Document",
+        "description": "Dokumen Kantor (Atsify E-Sign dan Konversi)",
+        "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      },
+      {
+        "ext": ["ipynb"],
+        "name": "Atsify Jupyter Notebook",
+        "description": "Jupyter Notebook (Atsify Konversi dan E-Sign)",
+        "mimeType": "application/x-ipynb+json"
+      },
+      {
+        "ext": ["png", "jpg", "jpeg", "webp", "svg", "bmp", "tiff", "tif", "gif"],
+        "name": "Atsify Image File",
+        "description": "Berkas Gambar (Atsify E-Sign dan Konversi)",
+        "mimeType": "image/png"
+      },
+      {
+        "ext": ["html", "htm", "md", "txt", "csv", "json", "yaml", "yml", "zip"],
+        "name": "Atsify Data Archive",
+        "description": "Berkas Teks Data dan Arsip (Atsify)",
+        "mimeType": "text/plain"
+      }
+    ],
     "android": {
       "debugApplicationIdSuffix": ".debug"
     }

@@ -11,7 +11,6 @@ Atsify adalah aplikasi penandatanganan dokumen digital (E-Sign) dan konversi ber
 - **Kirim Cepat ke Aplikasi Pesan**: Bagikan dokumen selesai atau hasil konversi lewat Email, Telegram, dan menu berbagi lainnya lengkap dengan template pesan judul dokumen.
 - **Riwayat Perangkat Persisten**: Catatan dokumen yang dibuka, ditandatangani, dan dikonversi tersimpan aman di perangkat masing-masing.
 - **Konversi Berkas & Jupyter Notebook (.ipynb)**: Deteksi format otomatis saat impor serta konversi dropdown bolak-balik termasuk `.ipynb` ke `HTML` / `PDF` dan sebaliknya, dokumen kantor, gambar, data terstruktur, dan arsip ZIP.
-- **Bantuan Email Terlindungi & Dukungan QRIS**: Formulir bantuan email terlindungi server (anti-spam) serta opsi apresiasi sukarela via QRIS.
 
 ## Lisensi
 
