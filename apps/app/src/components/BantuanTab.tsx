@@ -57,7 +57,14 @@ export function BantuanTab() {
 
     setSending(true);
     setFeedback(null);
-    const apiBase = (import.meta.env.VITE_SUPPORT_API_BASE as string | undefined) || '';
+    const isLocalOrTauri =
+      typeof window !== 'undefined' &&
+      (window.location.hostname === 'localhost' ||
+        window.location.hostname === '127.0.0.1' ||
+        window.location.hostname.endsWith('.localhost'));
+    const apiBase =
+      (import.meta.env.VITE_SUPPORT_API_BASE as string | undefined) ||
+      (isLocalOrTauri ? 'https://atsify-pink.vercel.app' : '');
     const endpoint = `${apiBase.replace(/\/$/, '')}/api/support`;
 
     try {

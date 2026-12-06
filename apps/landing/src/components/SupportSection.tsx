@@ -43,7 +43,12 @@ export function SupportSection() {
 
     setSending(true);
     setFeedback(null);
-    const apiBase = (import.meta.env.VITE_SUPPORT_API_BASE as string | undefined) || '';
+    const isLocal =
+      typeof window !== 'undefined' &&
+      (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+    const apiBase =
+      (import.meta.env.VITE_SUPPORT_API_BASE as string | undefined) ||
+      (isLocal ? 'https://atsify-pink.vercel.app' : '');
     const endpoint = `${apiBase.replace(/\/$/, '')}/api/support`;
 
     try {
