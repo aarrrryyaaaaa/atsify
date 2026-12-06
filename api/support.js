@@ -9,6 +9,7 @@ function setCorsHeaders(req, res) {
   const origin = req.headers.origin || '';
   const allowed =
     !origin ||
+    origin.endsWith('.pages.dev') ||
     origin.endsWith('.vercel.app') ||
     origin.startsWith('http://localhost:') ||
     origin.startsWith('http://127.0.0.1:') ||
