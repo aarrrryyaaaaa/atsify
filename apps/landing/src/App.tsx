@@ -128,7 +128,7 @@ export function App() {
                 Lisensi Apache-2.0
               </a>
               <a href="#dukungan" style={{ color: 'var(--text-primary)', fontWeight: 700, textDecoration: 'none' }}>
-                Bantuan &amp; QRIS
+                Bantuan &amp; Kontak
               </a>
               <a href={RELEASE_URL} target="_blank" rel="noreferrer" style={{ color: 'var(--text-primary)', fontWeight: 700, textDecoration: 'none' }}>
                 Rilis v1.2

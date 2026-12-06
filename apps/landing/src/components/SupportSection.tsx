@@ -10,6 +10,10 @@ const SUPPORT_FAQS = [
     a: 'Ya. Riwayat dokumen yang dibuka, ditandatangani, dan dikonversi tersimpan di perangkat Anda dan tidak hilang saat aplikasi ditutup, kecuali Anda menghapus data atau mencopot aplikasi.',
   },
   {
+    q: 'Bagaimana mengirim dokumen selesai lewat aplikasi pesan?',
+    a: 'Gunakan tombol Bagikan pada dokumen Selesai, hasil Konversi, atau tab Riwayat untuk membuka aplikasi pesan pilihan lengkap dengan template judul dokumen.',
+  },
+  {
     q: 'Lisensi apa yang digunakan oleh Atsify?',
     a: 'Atsify dirilis secara terbuka dan gratis di bawah Apache License 2.0, sehingga aman digunakan untuk kebutuhan pribadi, akademik, maupun bisnis.',
   },
@@ -24,7 +28,6 @@ const SUPPORT_CATEGORIES = [
 
 export function SupportSection() {
   const [openIdx, setOpenIdx] = useState(0);
-  const [zoomQris, setZoomQris] = useState(false);
 
   const [category, setCategory] = useState(SUPPORT_CATEGORIES[0]);
   const [subject, setSubject] = useState('');
@@ -76,7 +79,7 @@ export function SupportSection() {
         setFeedback('Membuka aplikasi email Anda dengan pesan bantuan siap kirim.');
       }
     } catch {
-      setFeedback('Layanan bantuan memerlukan koneksi ke server rilis untuk membuka email resmi.');
+      setFeedback('Layanan bantuan memerlukan koneksi internet aktif untuk membuka email resmi.');
     } finally {
       setSending(false);
     }
@@ -86,16 +89,16 @@ export function SupportSection() {
     <section id="dukungan" className="section-wrap reveal-item" style={{ paddingTop: 12 }}>
       <div style={{ maxWidth: 680, marginBottom: 24 }}>
         <h2 style={{ fontSize: 'clamp(1.7rem, 3vw, 2.4rem)', marginBottom: 8 }}>
-          Bantuan &amp; Dukungan Pengguna
+          Bantuan &amp; Kontak Dukungan
         </h2>
         <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: 15 }}>
-          Temukan jawaban cepat, kirim pesan email ke tim dukungan resmi, atau dukung pengembangan berkelanjutan melalui QRIS.
+          Temukan jawaban atas pertanyaan umum atau kirimkan pesan langsung melalui formulir email resmi kami.
         </p>
       </div>
 
       <div className="grid-2" style={{ alignItems: 'start' }}>
         <div className="draft-box" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <h3>Pertanyaan Umum &amp; Kontak Email</h3>
+          <h3>Pertanyaan Umum</h3>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {SUPPORT_FAQS.map((item, idx) => {
               const open = openIdx === idx;
@@ -134,167 +137,92 @@ export function SupportSection() {
               );
             })}
           </div>
-
-          <form
-            onSubmit={(e) => void handleSupportEmail(e)}
-            style={{
-              borderTop: '1.5px solid var(--border-hairline)',
-              paddingTop: 14,
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 10,
-            }}
-          >
-            <div>
-              <strong style={{ display: 'block', fontSize: 14.5 }}>Kirim Email ke Tim Dukungan</strong>
-              <span style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}>
-                Alamat penerima diamankan di sisi server untuk mencegah pencurian alamat dan spam otomatis.
-              </span>
-            </div>
-
-            <input
-              type="text"
-              tabIndex={-1}
-              autoComplete="off"
-              value={honeypot}
-              onChange={(e) => setHoneypot(e.target.value)}
-              style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }}
-              aria-hidden="true"
-            />
-
-            <div className="landing-select">
-              <select
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                aria-label="Kategori bantuan"
-              >
-                {SUPPORT_CATEGORIES.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <input
-              value={subject}
-              onChange={(e) => setSubject(e.target.value)}
-              placeholder="Subjek pesan"
-              maxLength={120}
-              aria-label="Subjek pesan bantuan"
-              style={{
-                width: '100%',
-                border: '1.5px solid var(--border-strong)',
-                background: 'var(--bg-surface)',
-                color: 'var(--text-primary)',
-                padding: '9px 14px',
-                fontFamily: 'var(--font-sans)',
-                fontSize: 13.5,
-              }}
-            />
-
-            <textarea
-              rows={3}
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              placeholder="Tuliskan pertanyaan atau kendala Anda di sini..."
-              maxLength={2000}
-              aria-label="Pesan bantuan"
-              style={{
-                width: '100%',
-                resize: 'vertical',
-                border: '1.5px solid var(--border-strong)',
-                background: 'var(--bg-surface)',
-                color: 'var(--text-primary)',
-                padding: '9px 14px',
-                fontFamily: 'var(--font-sans)',
-                fontSize: 13.5,
-              }}
-            />
-
-            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
-              <button type="submit" className="para-btn para-btn--sm" disabled={sending}>
-                {sending ? 'Menghubungkan...' : 'Kirim via Email'}
-              </button>
-              {feedback && (
-                <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--accent-primary)' }}>
-                  {feedback}
-                </span>
-              )}
-            </div>
-          </form>
         </div>
 
-        <div className="draft-box" style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <div>
-            <h3 style={{ marginBottom: 6 }}>Dukung Pengembangan (QRIS)</h3>
-            <p style={{ margin: 0, fontSize: 13.5, color: 'var(--text-secondary)' }}>
-              Apresiasi sukarela untuk pemeliharaan dan pengembangan fitur Atsify di bawah lisensi terbuka Apache-2.0.
-            </p>
-          </div>
-
-          <div style={{ background: 'var(--bg-canvas)', border: '1.5px solid var(--border-strong)', padding: 14 }}>
-            <img
-              src="/support/qris-support.jpg"
-              alt="QRIS Dukungan ATS CORP"
-              style={{ width: '100%', maxWidth: 300, height: 'auto', display: 'block', margin: '0 auto' }}
-            />
-          </div>
-
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'center' }}>
-            <button type="button" className="para-btn para-btn--secondary para-btn--sm" onClick={() => setZoomQris(true)}>
-              Perbesar QRIS
-            </button>
-            <a className="para-btn para-btn--sm" href="/support/qris-support.jpg" download="Atsify-Dukungan-QRIS.jpg">
-              Simpan Gambar QRIS
-            </a>
-          </div>
-        </div>
-      </div>
-
-      {zoomQris && (
-        <div
-          onClick={() => setZoomQris(false)}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Pratinjau QRIS Dukungan"
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 120,
-            background: 'rgba(61, 33, 23, 0.45)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: 20,
-          }}
+        <form
+          onSubmit={(e) => void handleSupportEmail(e)}
+          className="draft-box"
+          style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
         >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            style={{
-              background: '#FFFFFF',
-              border: '2px solid #D98A5F',
-              padding: 18,
-              width: 'min(460px, 100%)',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 12,
-            }}
-          >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <strong>QRIS Dukungan</strong>
-              <button type="button" className="para-btn para-btn--secondary para-btn--sm" onClick={() => setZoomQris(false)}>
-                Tutup
-              </button>
-            </div>
-            <img
-              src="/support/qris-support.jpg"
-              alt="QRIS Dukungan ATS CORP"
-              style={{ width: '100%', maxHeight: '72dvh', objectFit: 'contain' }}
-            />
+          <div>
+            <h3 style={{ marginBottom: 4 }}>Kirim Email ke Tim Dukungan</h3>
+            <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
+              Alamat penerima diamankan di sisi server untuk mencegah pencurian alamat dan spam otomatis.
+            </span>
           </div>
-        </div>
-      )}
+
+          <input
+            type="text"
+            tabIndex={-1}
+            autoComplete="off"
+            value={honeypot}
+            onChange={(e) => setHoneypot(e.target.value)}
+            style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }}
+            aria-hidden="true"
+          />
+
+          <div className="landing-select">
+            <select
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              aria-label="Kategori bantuan"
+            >
+              {SUPPORT_CATEGORIES.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <input
+            value={subject}
+            onChange={(e) => setSubject(e.target.value)}
+            placeholder="Subjek pesan"
+            maxLength={120}
+            aria-label="Subjek pesan bantuan"
+            style={{
+              width: '100%',
+              border: '1.5px solid var(--border-strong)',
+              background: 'var(--bg-surface)',
+              color: 'var(--text-primary)',
+              padding: '9px 14px',
+              fontFamily: 'var(--font-sans)',
+              fontSize: 13.5,
+            }}
+          />
+
+          <textarea
+            rows={4}
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            placeholder="Tuliskan pertanyaan atau kendala Anda di sini..."
+            maxLength={2000}
+            aria-label="Pesan bantuan"
+            style={{
+              width: '100%',
+              resize: 'vertical',
+              border: '1.5px solid var(--border-strong)',
+              background: 'var(--bg-surface)',
+              color: 'var(--text-primary)',
+              padding: '9px 14px',
+              fontFamily: 'var(--font-sans)',
+              fontSize: 13.5,
+            }}
+          />
+
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
+            <button type="submit" className="para-btn para-btn--sm" disabled={sending}>
+              {sending ? 'Menghubungkan...' : 'Kirim via Email'}
+            </button>
+            {feedback && (
+              <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--accent-primary)' }}>
+                {feedback}
+              </span>
+            )}
+          </div>
+        </form>
+      </div>
     </section>
   );
 }
