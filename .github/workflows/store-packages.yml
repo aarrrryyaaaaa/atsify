@@ -44,7 +44,7 @@ jobs:
       - name: Install Dependencies & Build Frontend
         working-directory: apps/app
         run: |
-          npm ci
+          npm install --no-audit --no-fund
           npm run build
 
       - name: Initialize & Build Tauri Android APK + AAB
