@@ -1,16 +1,22 @@
-# Atsify v1.1.0
+# Atsify v1.2.0
 
-Atsify adalah aplikasi penandatanganan dokumen digital dan konversi berkas yang bekerja langsung di perangkat pengguna.
+[![License](https://img.shields.io/badge/License-Apache_2.0-D94F2A.svg)](./LICENSE)
+
+Atsify adalah aplikasi penandatanganan dokumen digital (E-Sign) dan konversi berkas serbaguna yang berjalan langsung di perangkat pengguna.
 
 ## Fitur Utama
 
-- **Antrean Multi-Dokumen (Menunggu & Selesai)**: Buka beberapa berkas sekaligus (PDF, DOCX, XLSX, PPTX, IPYNB, gambar, teks); dokumen otomatis dikelompokkan dalam status Menunggu dan Selesai.
+- **Antrean Multi-Dokumen (Menunggu & Selesai)**: Buka beberapa berkas sekaligus (`PDF`, `DOCX`, `XLSX`, `PPTX`, `IPYNB`, gambar, teks); dokumen otomatis dikelompokkan dalam status Menunggu dan Selesai.
 - **Ekstraksi Tanda Tangan Otomatis**: Impor foto tanda tangan kertas atau PDF; latar belakang kertas dibersihkan otomatis menjadi gambar transparan siap pakai.
-- **Kirim Cepat lewat Aplikasi Pesan**: Bagikan dokumen selesai atau hasil konversi lewat WhatsApp, Email, Telegram, dan aplikasi berbagi lainnya lengkap dengan template pesan judul dokumen.
+- **Kirim Cepat ke Aplikasi Pesan**: Bagikan dokumen selesai atau hasil konversi lewat Email, Telegram, dan menu berbagi lainnya lengkap dengan template pesan judul dokumen.
 - **Riwayat Perangkat Persisten**: Catatan dokumen yang dibuka, ditandatangani, dan dikonversi tersimpan aman di perangkat masing-masing.
 - **Konversi Berkas & Jupyter Notebook (.ipynb)**: Deteksi format otomatis saat impor serta konversi dropdown bolak-balik termasuk `.ipynb` ke `HTML` / `PDF` dan sebaliknya, dokumen kantor, gambar, data terstruktur, dan arsip ZIP.
-- **Bantuan & Dukungan QRIS**: Tersedia menu panduan, akses WhatsApp bantuan, dan dukungan sukarela via QRIS.
+- **Bantuan Email Terlindungi & Dukungan QRIS**: Formulir bantuan email terlindungi server (anti-spam) serta opsi apresiasi sukarela via QRIS.
 
-## Unduhan Windows (v1.1.0)
+## Lisensi
 
-Unduh installer desktop Windows terbaru pada halaman [GitHub Releases](https://github.com/aarrrryyaaaaa/atsify/releases/tag/v1.1.0).
+Dirilis secara terbuka dan gratis di bawah [Apache License 2.0](./LICENSE).
+
+## Unduhan (v1.2.0)
+
+Unduh installer desktop Windows (`.exe`, `.msi`, `.msix`) serta paket Android (`.apk` / `.aab`) pada halaman [GitHub Releases](https://github.com/aarrrryyaaaaa/atsify/releases/tag/v1.2.0).

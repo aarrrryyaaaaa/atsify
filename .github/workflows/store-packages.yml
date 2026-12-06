@@ -1,0 +1,73 @@
+name: Build Android (APK/AAB) & Windows Store MSIX
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    name: Android APK & Play Store AAB (Free CI)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK & NDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android NDK r27
+        run: |
+          sdkmanager --install "ndk;27.0.12077973" "platforms;android-34" "build-tools;34.0.0"
+          echo "NDK_HOME=$ANDROID_HOME/ndk/27.0.12077973" >> $GITHUB_ENV
+
+      - name: Setup Rust & Android Targets
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android,wasm32-unknown-unknown
+
+      - name: Install Dependencies & Build Frontend
+        working-directory: apps/app
+        run: |
+          npm ci
+          npm run build
+
+      - name: Initialize & Build Tauri Android APK + AAB
+        working-directory: apps/app
+        run: |
+          npx tauri android init
+          npx tauri android build --apk --aab
+
+      - name: Upload Android Store Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: atsify-android-store-bundles
+          path: |
+            apps/app/src-tauri/gen/android/app/build/outputs/apk/**/*.apk
+            apps/app/src-tauri/gen/android/app/build/outputs/bundle/**/*.aab
+
+      - name: Attach APK & AAB to GitHub Release (on tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for f in apps/app/src-tauri/gen/android/app/build/outputs/apk/universal/release/*.apk apps/app/src-tauri/gen/android/app/build/outputs/bundle/universalRelease/*.aab; do
+            if [ -f "$f" ]; then
+              gh release upload "${GITHUB_REF_NAME}" "$f" --clobber
+            fi
+          done

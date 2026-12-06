@@ -1,18 +1,31 @@
-# Panduan Rilis Google Play Store (`.aab`) — Atsify
+# Panduan Rilis Android & Pencarian Google Play Store (`v1.2.0`) — Atsify
 
-## 1. Status Saat Ini & Langkah Build `.aab`
-Shell Tauri v2 (`apps/app/src-tauri`) dan seluruh ukuran mipmap Android (`ic_launcher.png` & `ic_launcher_foreground.png`) sudah dihasilkan.
-Untuk membangun file `.aab` siap unggah ke Google Play Console, jalankan skrip otomatis [setup-and-build-aab.ps1](file:///c:/Users/KRAVEN/Documents/ITSB/Project/APP%20Esign%20&%20convert%20file/deploy/google-play/setup-and-build-aab.ps1) setelah **Android Studio (SDK 34 + NDK)** terpasang.
+## 1. Otomatisasi Build `.aab` & `.apk` 100% Gratis (GitHub Actions)
+Karena repositori publik `aarrrryyaaaaa/atsify` berlisensi terbuka **Apache-2.0**, workflow [`.github/workflows/store-packages.yml`](../../.github/workflows/store-packages.yml) membangun paket Android (`.apk` dan `.aab` siap Play Store) serta `.msix` Windows secara **100% gratis** di server GitHub tanpa perlu menginstal Android Studio 15 GB di laptop Anda:
+- Buka tab **Actions → Build Android (APK/AAB) & Windows MSIX → Run workflow** di GitHub, atau dorong tag rilis `v*`.
+- Selain paket native Tauri Android, Anda juga dapat membungkus URL Vercel (`https://<domain-vercel>/app/`) menjadi **Trusted Web Activity (`.aab`)** gratis melalui `https://www.pwabuilder.com` menggunakan berkas verifikasi `/.well-known/assetlinks.json`.
 
-## 2. Pengisian Data Safety Google Play Console
-Karena Atsify berjalan **100% lokal tanpa server/database**, isi formulir *Data Safety* sebagai berikut:
-- **Does your app collect or share any of the required user data types?** → **No**
-- **Is all of the user data collected by your app encrypted in transit?** → *(Tidak berlaku / tidak ada transmisi data)*
-- **Do you provide a way for users to request that their data is deleted?** → *(Tidak berlaku; seluruh data & tanda tangan berada di perangkat pengguna dan terhapus saat uninstall atau tombol Hapus)*
+## 2. Catatan Penting Biaya Resmi Google Play vs Distribusi Android Gratis ($0)
+- **Google Play Console Resmi (`https://play.google.com/console`):** Google memberlakukan biaya registrasi akun developer satu kali sebesar **\$25 USD** secara global (tidak ada kupon/jalur resmi \$0 dari Google untuk akun Play Console baru, kecuali Anda sudah memiliki akun Play Console aktif).
+- **Alternatif Toko Aplikasi Android 100% Gratis (\$0):**
+  1. **F-Droid / IzzyOnDroid:** Karena Atsify kini berlisensi resmi **Apache-2.0**, aplikasi memenuhi syarat masuk direktori F-Droid / IzzyOnDroid secara **100% gratis**.
+  2. **Instalasi PWA Langsung dari Chrome Android (`Add to Home Screen / Install App`)** pada URL Vercel `https://<domain-vercel>/app/`.
+  3. **Unduhan `.apk` Langsung di GitHub Releases.**
 
-## 3. Store Listing Assets
-- **App Name:** `Atsify — E-Sign & File Converter`
-- **Short Description (≤ 80 char):** `TTD digital & konversi berbagai file 100% lokal di perangkat tanpa database.`
-- **App Icon (512×512):** `branding/final/exports/symbol/atsify-symbol-app-icon-512.png`
-- **Promo Video:** Unggah `apps/video/out/atsify-promo-16x9.mp4` ke YouTube (unlisted/public) dan tempelkan link-nya ke kolom *Video* Play Console (atau pakai `atsify-promo-9x16.mp4` untuk materi Reels/Shorts).
-- **Privacy Policy URL:** `https://<domain-anda>/privacy.html` (file sumber tersedia di `apps/landing/public/privacy.html`).
+## 3. Optimasi Pencarian Play Store (ASO) Agar Mudah Dicari
+Saat mengunggah `.aab` ke Google Play Console, gunakan metadata teroptimasi berikut agar muncul di pencarian kata kunci populer Indonesia & global:
+- **App Name (maks 30 karakter):** `Atsify: E-Sign & Konversi PDF`
+- **Short Description (maks 80 karakter):** `Tanda tangan dokumen PDF, hapus latar TTD otomatis, & konversi berkas/IPYNB.`
+- **Full Description (kata kunci terindeks alami):**
+  > Atsify adalah aplikasi tanda tangan digital (E-Sign) dan konversi berkas serbaguna untuk produktivitas harian.
+  >
+  > Fitur Utama Atsify:
+  > - Tanda Tangan Dokumen Multi-Berkas: Buka PDF, DOCX, XLSX, PPTX, IPYNB, dan gambar sekaligus dalam daftar Menunggu dan Selesai.
+  > - Hapus Background Tanda Tangan Otomatis: Impor foto tanda tangan kertas atau PDF dan ubah otomatis menjadi PNG transparan.
+  > - Konversi Berkas & Jupyter Notebook: Ubah format bolak-balik IPYNB ke HTML/PDF, DOCX ke PDF, XLSX ke CSV, gambar PNG/JPG/WEBP/SVG, dan arsip ZIP.
+  > - Kirim Cepat ke Aplikasi Pesan: Bagikan dokumen tertandatangani dengan template judul otomatis ke Email, Telegram, dan aplikasi berbagi lainnya.
+  > - Riwayat Tersimpan di Perangkat: Seluruh dokumen dan brankas tanda tangan tersimpan di perangkat Anda tanpa biaya langganan.
+- **App Category:** `Productivity`
+- **Tags:** `Productivity`, `PDF`, `Document Scanner`, `Office`, `File Manager`
+- **Data Safety:** Pilih **No, my app does not collect or share any of the required user data types** (seluruh pemrosesan dokumen berlangsung di perangkat pengguna).
+- **Privacy Policy URL:** `https://<domain-vercel-anda>/privacy.html`

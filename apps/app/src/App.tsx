@@ -82,7 +82,7 @@ export function App() {
       <div className={`app-shell ${!showSplash ? 'app-shell--ready' : ''}`}>
         <header className="topbar">
           <div className="topbar__brand">
-            <img src="/brand/atsify-horizontal-color.svg" alt="Atsify" className="topbar__logo" />
+            <img src={`${import.meta.env.BASE_URL}brand/atsify-horizontal-color.svg`} alt="Atsify" className="topbar__logo" />
             <button
               type="button"
               className={`para-tab para-tab--sm topbar__help-mobile ${activeTab === 'bantuan' ? 'para-tab--active' : ''}`}

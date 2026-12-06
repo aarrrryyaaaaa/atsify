@@ -12,10 +12,11 @@ const morphNibToArrow = interpolate(PATH_NIB, PATH_ARROW_DOWN, { maxSegmentLengt
 const morphArrowToCheck = interpolate(PATH_ARROW_DOWN, PATH_CHECK_SHIELD, { maxSegmentLength: 3 });
 
 const WINDOWS_EXE_URL =
-  'https://github.com/aarrrryyaaaaa/atsify/releases/download/v1.1.0/Atsify_1.1.0_x64-setup.exe';
+  'https://github.com/aarrrryyaaaaa/atsify/releases/download/v1.2.0/Atsify_1.2.0_x64-setup.exe';
 const WINDOWS_MSI_URL =
-  'https://github.com/aarrrryyaaaaa/atsify/releases/download/v1.1.0/Atsify_1.1.0_x64_en-US.msi';
-const RELEASE_URL = 'https://github.com/aarrrryyaaaaa/atsify/releases/tag/v1.1.0';
+  'https://github.com/aarrrryyaaaaa/atsify/releases/download/v1.2.0/Atsify_1.2.0_x64_en-US.msi';
+const RELEASE_URL = 'https://github.com/aarrrryyaaaaa/atsify/releases/tag/v1.2.0';
+const WEB_APP_URL = import.meta.env.DEV ? 'http://localhost:5173' : '/app/';
 
 type PlatformTab = 'windows' | 'web' | 'android';
 type DownloadState = 'idle' | 'preparing' | 'started';
@@ -62,7 +63,7 @@ export function DownloadShowcase() {
         setMorphPath(PATH_CHECK_SHIELD);
         const link = document.createElement('a');
         link.href = WINDOWS_EXE_URL;
-        link.download = 'Atsify_1.1.0_x64-setup.exe';
+        link.download = 'Atsify_1.2.0_x64-setup.exe';
         document.body.appendChild(link);
         link.click();
         link.remove();
@@ -78,7 +79,7 @@ export function DownloadShowcase() {
         <div className="download-showcase__left">
           <div>
             <h2 style={{ fontSize: 'clamp(1.75rem, 3vw, 2.45rem)', marginBottom: 8 }}>
-              Unduh &amp; Pasang Atsify v1.1
+              Unduh &amp; Pasang Atsify v1.2
             </h2>
             <p style={{ color: 'var(--text-secondary)', marginTop: 0, marginBottom: 18, lineHeight: 1.6 }}>
               Tersedia untuk aplikasi desktop Windows, peramban Web yang dapat dipasang langsung, serta perangkat Android.
@@ -124,7 +125,7 @@ export function DownloadShowcase() {
                     <div style={{ fontWeight: 700, fontSize: 16 }}>
                       {dlState === 'idle' && 'Atsify untuk Windows (64-bit)'}
                       {dlState === 'preparing' && 'Menyiapkan pengunduhan...'}
-                      {dlState === 'started' && 'Unduhan Dimulai — Atsify_1.1.0_x64-setup.exe'}
+                      {dlState === 'started' && 'Unduhan Dimulai — Atsify_1.2.0_x64-setup.exe'}
                     </div>
                     <div style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}>
                       Installer lengkap siap dipasang dengan pintasan Desktop &amp; Start Menu
@@ -162,7 +163,7 @@ export function DownloadShowcase() {
               <div className={`install-steps ${dlState === 'started' ? 'install-steps--active' : ''}`}>
                 <div className="install-step">
                   <span className="install-step__num">1</span>
-                  <span>Buka <strong>Atsify_1.1.0_x64-setup.exe</strong></span>
+                  <span>Buka <strong>Atsify_1.2.0_x64-setup.exe</strong></span>
                 </div>
                 <div className="install-step">
                   <span className="install-step__num">2</span>
@@ -184,7 +185,7 @@ export function DownloadShowcase() {
               <p style={{ fontSize: 13.5, color: 'var(--text-secondary)', marginTop: 0, marginBottom: 14 }}>
                 Buka aplikasi web untuk menandatangani beberapa berkas sekaligus, menyimpan brankas tanda tangan, melihat riwayat perangkat, serta konversi .ipynb.
               </p>
-              <a className="para-btn" href="http://localhost:5173" target="_blank" rel="noreferrer">
+              <a className="para-btn" href={WEB_APP_URL} target="_blank" rel="noreferrer">
                 Buka Aplikasi Web
               </a>
             </div>
@@ -199,7 +200,7 @@ export function DownloadShowcase() {
                 Tampilan seluler menyesuaikan layar di bawah maupun di atas 6 inci dengan ruang aman poni kamera serta pengiriman cepat ke WhatsApp &amp; Telegram.
               </p>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-                <a className="para-btn" href="http://localhost:5173" target="_blank" rel="noreferrer">
+                <a className="para-btn" href={WEB_APP_URL} target="_blank" rel="noreferrer">
                   Buka Versi Seluler
                 </a>
                 <a className="para-btn para-btn--secondary" href={RELEASE_URL} target="_blank" rel="noreferrer">
@@ -217,7 +218,7 @@ export function DownloadShowcase() {
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <img src="/brand/atsify-symbol-color.svg" alt="" style={{ height: 18 }} />
                 <strong style={{ fontSize: 13 }}>
-                  {platform === 'windows' ? 'Atsify Desktop v1.1' : platform === 'web' ? 'Atsify Web' : 'Atsify Mobile'}
+                  {platform === 'windows' ? 'Atsify Desktop v1.2' : platform === 'web' ? 'Atsify Web' : 'Atsify Mobile'}
                 </strong>
               </div>
               <span className="para-badge">{platform === 'windows' ? 'Menunggu / Selesai' : platform === 'web' ? 'Konversi IPYNB' : 'Kirim Cepat'}</span>

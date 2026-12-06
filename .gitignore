@@ -1,11 +1,14 @@
 target/
 node_modules/
 dist/
-apps/app/src/engine/pkg/
+apps/*/dist/
 apps/video/out/
 deploy/microsoft-store/stage/
 deploy/microsoft-store/*.msix
 .agents/
+.vercel/
+.env
+.env.*
 *.jks
 key.properties
 .DS_Store

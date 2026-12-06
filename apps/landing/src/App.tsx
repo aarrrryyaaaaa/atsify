@@ -4,7 +4,7 @@ import { InteractiveShowcase } from './components/InteractiveShowcase';
 import { DownloadShowcase } from './components/DownloadShowcase';
 import { SupportSection } from './components/SupportSection';
 
-const RELEASE_URL = 'https://github.com/aarrrryyaaaaa/atsify/releases/tag/v1.1.0';
+const RELEASE_URL = 'https://github.com/aarrrryyaaaaa/atsify/releases/tag/v1.2.0';
 
 export function App() {
   const [scrollPct, setScrollPct] = useState(0);
@@ -118,17 +118,20 @@ export function App() {
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <img src="/brand/atsify-symbol-color.svg" alt="Atsify" style={{ height: 26 }} />
               <span style={{ fontWeight: 700 }}>Atsify</span>
-              <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>v1.1</span>
+              <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>v1.2 · Apache-2.0</span>
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 18, fontSize: 13 }}>
               <a href="/privacy.html" style={{ color: 'var(--accent-primary)', fontWeight: 700, textDecoration: 'none' }}>
                 Kebijakan Privasi
               </a>
+              <a href="/license.txt" target="_blank" rel="noreferrer" style={{ color: 'var(--text-primary)', fontWeight: 700, textDecoration: 'none' }}>
+                Lisensi Apache-2.0
+              </a>
               <a href="#dukungan" style={{ color: 'var(--text-primary)', fontWeight: 700, textDecoration: 'none' }}>
                 Bantuan &amp; QRIS
               </a>
               <a href={RELEASE_URL} target="_blank" rel="noreferrer" style={{ color: 'var(--text-primary)', fontWeight: 700, textDecoration: 'none' }}>
-                Rilis v1.1
+                Rilis v1.2
               </a>
               <a href="#top" style={{ color: 'var(--text-primary)', fontWeight: 700, textDecoration: 'none' }}>
                 Kembali ke Atas ↑

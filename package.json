@@ -1,6 +1,7 @@
 {
   "name": "atsify-monorepo",
   "private": true,
+  "license": "Apache-2.0",
   "workspaces": [
     "apps/app",
     "apps/landing"
@@ -8,6 +9,7 @@
   "scripts": {
     "wasm": "wasm-pack build crates/atsify-wasm --target web --release --out-dir ../../apps/app/src/engine/pkg",
     "dev": "npm run wasm && npm --workspace apps/app run dev",
-    "build": "npm run wasm && npm --workspace apps/app run build"
+    "build": "npm run wasm && npm --workspace apps/app run build",
+    "build:vercel": "node scripts/build-vercel.mjs"
   }
 }

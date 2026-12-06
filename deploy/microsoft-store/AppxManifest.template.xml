@@ -5,16 +5,15 @@
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
   IgnorableNamespaces="uap rescap">
 
-  <!-- Ganti Publisher dengan CN dari Microsoft Partner Center Anda sebelum rilis Store -->
   <Identity
-    Name="ATS.Atsify"
-    Publisher="CN=AryaToniSaputra"
-    Version="0.1.0.0"
+    Name="ATSCorp.Atsify"
+    Publisher="CN=ATSCorp"
+    Version="1.2.0.0"
     ProcessorArchitecture="x64" />
 
   <Properties>
     <DisplayName>Atsify</DisplayName>
-    <PublisherDisplayName>Arya Toni Saputra (ATS)</PublisherDisplayName>
+    <PublisherDisplayName>ATS Corp</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
 
@@ -31,7 +30,7 @@
     <Application Id="Atsify" Executable="Atsify.exe" EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements
         DisplayName="Atsify"
-        Description="E-Sign &amp; Universal File Converter 100% lokal tanpa database berbasis Rust."
+        Description="Aplikasi tanda tangan digital (E-Sign) dan konversi berkas serbaguna untuk PDF, Office, gambar, dan Jupyter Notebook."
         BackgroundColor="#D94F2A"
         Square150x150Logo="Assets\Square150x150Logo.png"
         Square44x44Logo="Assets\Square44x44Logo.png">

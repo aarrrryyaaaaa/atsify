@@ -1,6 +1,6 @@
 param(
-  [string]$PublisherCN = "CN=AryaToniSaputra",
-  [string]$Version = "0.1.0.0",
+  [string]$PublisherCN = "CN=ATSCorp",
+  [string]$Version = "1.2.0.0",
   [string]$PfxPath = "",
   [string]$PfxPassword = ""
 )
@@ -17,7 +17,6 @@ if (-not (Test-Path $ExePath)) {
   throw "Binary tidak ditemukan: $ExePath. Jalankan 'npx tauri build' terlebih dahulu."
 }
 
-# Temukan Windows SDK makeappx.exe & signtool.exe
 $SdkBinRoot = "${env:ProgramFiles(x86)}\Windows Kits\10\bin"
 $MakeAppx = Get-ChildItem -Path $SdkBinRoot -Filter "makeappx.exe" -Recurse -ErrorAction SilentlyContinue |
   Where-Object { $_.FullName -match "\\x64\\" } |
@@ -38,7 +37,7 @@ Copy-Item (Join-Path $IconsDir "Square44x44Logo.png") $AssetsDir -Force
 Copy-Item (Join-Path $IconsDir "Square71x71Logo.png") $AssetsDir -Force
 Copy-Item (Join-Path $IconsDir "Square150x150Logo.png") $AssetsDir -Force
 Copy-Item (Join-Path $IconsDir "Square310x310Logo.png") $AssetsDir -Force
-# Buat Square310x150Logo.png jika belum tersedia (salin dari Square150x150Logo)
+
 $WideSrc = Join-Path $IconsDir "Square310x150Logo.png"
 if (Test-Path $WideSrc) {
   Copy-Item $WideSrc (Join-Path $AssetsDir "Square310x150Logo.png") -Force
@@ -47,8 +46,8 @@ if (Test-Path $WideSrc) {
 }
 
 $ManifestText = Get-Content (Join-Path $PSScriptRoot "AppxManifest.template.xml") -Raw
-$ManifestText = $ManifestText.Replace('Publisher="CN=AryaToniSaputra"', "Publisher=`"$PublisherCN`"")
-$ManifestText = $ManifestText.Replace('Version="0.1.0.0"', "Version=`"$Version`"")
+$ManifestText = $ManifestText.Replace('Publisher="CN=ATSCorp"', "Publisher=`"$PublisherCN`"")
+$ManifestText = $ManifestText.Replace('Version="1.2.0.0"', "Version=`"$Version`"")
 Set-Content -Path (Join-Path $StageDir "AppxManifest.xml") -Value $ManifestText -Encoding UTF8
 
 & $MakeAppx pack /o /d $StageDir /p $OutMsix

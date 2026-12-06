@@ -17,7 +17,7 @@ export function ScrollWorldHero() {
       hint: 'Gulir ke bawah',
       nav: true,
       atmosphere: false,
-      cta: { label: 'Unduh v1.1', href: '#unduh' },
+      cta: { label: 'Unduh v1.2', href: '#unduh' },
       sections: [
         {
           id: 'ringkas',
