@@ -1089,6 +1089,156 @@
   gap: 6px;
 }
 
+/* Alat PDF Visual Studio Grid & Quick Tiles */
+.pdf-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.pdf-quick-btn {
+  border: 1.5px solid var(--border-hairline);
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  padding: 8px 9px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.pdf-quick-btn:hover {
+  border-color: var(--accent-primary);
+  background: var(--bg-highlight);
+}
+
+.pdf-quick-btn strong {
+  font-size: 12px;
+  font-family: var(--font-display);
+}
+
+.pdf-quick-btn span {
+  font-size: 10.5px;
+  color: var(--text-secondary);
+}
+
+.pdf-tool-tile {
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.pdf-tool-tile:hover {
+  border-color: var(--accent-primary);
+  background: var(--bg-highlight);
+}
+
+.pdf-preset-card {
+  width: 100%;
+  text-align: left;
+  padding: 9px 11px;
+  background: var(--bg-canvas);
+  border: 1.5px solid var(--border-hairline);
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.pdf-preset-card strong {
+  font-size: 12.5px;
+}
+
+.pdf-preset-card span {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.pdf-preset-card--active {
+  border-color: var(--accent-primary);
+  background: var(--bg-highlight);
+}
+
+.pdf-visual-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+  gap: 12px;
+  align-content: start;
+}
+
+.pdf-page-card {
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-hairline);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+}
+
+.pdf-page-card--clickable {
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.pdf-page-card--selected {
+  border: 2px solid var(--accent-primary);
+  background: var(--bg-highlight);
+}
+
+.pdf-page-card__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.pdf-page-card__Stage {
+  height: 196px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  overflow: hidden;
+}
+
+.pdf-page-card__img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  display: block;
+  background: #FFFFFF;
+  border: 1px solid var(--border-hairline);
+}
+
+.pdf-page-card__title {
+  font-size: 12.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pdf-page-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.pdf-page-card__actions .para-tab--sm {
+  padding: 4px 10px;
+  font-size: 11px;
+}
+
 .vault-picker-panel {
   padding: 14px;
 }
@@ -1414,9 +1564,12 @@
     border: 2px solid var(--border-strong);
     box-shadow: 4px 4px 0 var(--bg-tint);
   }
+  .mobile-bottom-nav--5 {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
   .mobile-bottom-nav .para-tab {
-    padding: 9px 4px;
-    font-size: 10.5px;
+    padding: 9px 2px;
+    font-size: 9.5px;
   }
   .para-strip {
     padding: 12px 18px;

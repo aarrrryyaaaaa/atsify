@@ -29,6 +29,13 @@ export interface SignedOutput {
   sha256: string;
 }
 
+export interface PdfCompressStats {
+  bytes: Uint8Array;
+  originalSize: number;
+  compressedSize: number;
+  pageCount: number;
+}
+
 let initialized = false;
 async function ensureInit() {
   if (!initialized) {
@@ -99,6 +106,26 @@ const api = {
   async sha256Hex(bytes: Uint8Array): Promise<string> {
     await ensureInit();
     return core.sha256Hex(bytes);
+  },
+  async mergePdfs(files: Uint8Array[]): Promise<Uint8Array> {
+    await ensureInit();
+    return core.mergePdfs(files);
+  },
+  async transformPdfPages(
+    pdfBytes: Uint8Array,
+    selectedPages: Uint32Array,
+    rotationDeltas: Int32Array,
+  ): Promise<Uint8Array> {
+    await ensureInit();
+    return core.transformPdfPages(pdfBytes, selectedPages, rotationDeltas);
+  },
+  async splitPdfEachPage(baseName: string, pdfBytes: Uint8Array): Promise<OutFile[]> {
+    await ensureInit();
+    return core.splitPdfEachPage(baseName, pdfBytes) as OutFile[];
+  },
+  async compressPdf(pdfBytes: Uint8Array, level: string): Promise<PdfCompressStats> {
+    await ensureInit();
+    return core.compressPdf(pdfBytes, level) as PdfCompressStats;
   },
 };
 

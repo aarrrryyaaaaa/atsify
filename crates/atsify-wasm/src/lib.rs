@@ -2,6 +2,7 @@ use std::collections::HashMap;
 
 use atsify_core::convert::{self, OutFile};
 use atsify_core::format;
+use atsify_core::pdftools;
 use atsify_core::sign::{self, Placement};
 use atsify_core::vault;
 use js_sys::{Array, Object, Reflect, Uint8Array};
@@ -126,6 +127,59 @@ pub fn vault_decrypt(blob: &[u8], passphrase: &str) -> Result<Uint8Array, JsValu
 #[wasm_bindgen(js_name = sha256Hex)]
 pub fn sha256_hex(bytes: &[u8]) -> String {
     sign::sha256_hex(bytes)
+}
+
+#[wasm_bindgen(js_name = mergePdfs)]
+pub fn merge_pdfs(files_js: Array) -> Result<Uint8Array, JsValue> {
+    let mut vecs = Vec::with_capacity(files_js.length() as usize);
+    for idx in 0..files_js.length() {
+        let item = files_js.get(idx);
+        let u8arr = Uint8Array::new(&item);
+        vecs.push(u8arr.to_vec());
+    }
+    let merged = pdftools::merge_pdfs(vecs).map_err(err_to_js)?;
+    Ok(Uint8Array::from(merged.as_slice()))
+}
+
+#[wasm_bindgen(js_name = transformPdfPages)]
+pub fn transform_pdf_pages(
+    pdf_bytes: &[u8],
+    selected_pages: &[u32],
+    rotation_deltas: &[i32],
+) -> Result<Uint8Array, JsValue> {
+    let out = pdftools::transform_pdf_pages(pdf_bytes, selected_pages, rotation_deltas)
+        .map_err(err_to_js)?;
+    Ok(Uint8Array::from(out.as_slice()))
+}
+
+#[wasm_bindgen(js_name = splitPdfEachPage)]
+pub fn split_pdf_each_page(base_name: &str, pdf_bytes: &[u8]) -> Result<Array, JsValue> {
+    let files = pdftools::split_pdf_each_page(base_name, pdf_bytes).map_err(err_to_js)?;
+    out_files_to_js_array(files)
+}
+
+#[wasm_bindgen(js_name = compressPdf)]
+pub fn compress_pdf(pdf_bytes: &[u8], level: &str) -> Result<JsValue, JsValue> {
+    let stats = pdftools::compress_pdf(pdf_bytes, level).map_err(err_to_js)?;
+    let obj = Object::new();
+    let u8arr = Uint8Array::from(stats.bytes.as_slice());
+    Reflect::set(&obj, &JsValue::from_str("bytes"), &u8arr)?;
+    Reflect::set(
+        &obj,
+        &JsValue::from_str("originalSize"),
+        &JsValue::from_f64(stats.original_size as f64),
+    )?;
+    Reflect::set(
+        &obj,
+        &JsValue::from_str("compressedSize"),
+        &JsValue::from_f64(stats.compressed_size as f64),
+    )?;
+    Reflect::set(
+        &obj,
+        &JsValue::from_str("pageCount"),
+        &JsValue::from_f64(stats.page_count as f64),
+    )?;
+    Ok(obj.into())
 }
 
 fn out_files_to_js_array(files: Vec<OutFile>) -> Result<Array, JsValue> {

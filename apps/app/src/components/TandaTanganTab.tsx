@@ -18,6 +18,7 @@ import {
 } from '../utils/docLoader';
 import { ShareDocActions } from './ShareDocActions';
 import { SmartSignatureImporter } from './SmartSignatureImporter';
+import type { PdfToolMode } from './AlatPdfTab';
 
 interface TandaTanganTabProps {
   signatures: SignatureItem[];
@@ -27,7 +28,11 @@ interface TandaTanganTabProps {
   onSelectDoc: (id: string | null) => void;
   onRefreshSignatures: () => Promise<void>;
   onWorkspaceChanged: () => Promise<void>;
-  onNavigateTab: (tab: 'brankas' | 'konversi' | 'riwayat' | 'bantuan') => void;
+  onNavigateTab: (
+    tab: 'alat-pdf' | 'brankas' | 'konversi' | 'riwayat' | 'bantuan',
+    pdfMode?: PdfToolMode,
+    docFile?: File,
+  ) => void;
 }
 
 type QueueFilter = 'all' | 'waiting' | 'done';
@@ -466,6 +471,47 @@ export function TandaTanganTab({
     }
   }
 
+  async function handleRotateCurrentPageInPlace() {
+    if (!activeDoc || activeDoc.signableKind !== 'pdf' || pages.length === 0) return;
+    setBusy(true);
+    setStatusMsg(null);
+    try {
+      const rawBytes = new Uint8Array(await activeDoc.signableBytes.arrayBuffer());
+      const indices = new Uint32Array(pages.map((_, idx) => idx));
+      const deltas = new Int32Array(pages.map((_, idx) => (idx === currentPage ? 90 : 0)));
+      const rotatedBytes = await getEngine().transformPdfPages(rawBytes, indices, deltas);
+      const copy = new Uint8Array(rotatedBytes.byteLength);
+      copy.set(rotatedBytes);
+      const updatedDoc: WorkspaceDoc = {
+        ...activeDoc,
+        signableBytes: new Blob([copy], { type: 'application/pdf' }),
+        updatedAt: Date.now(),
+      };
+      await saveWorkspaceDoc(updatedDoc);
+      await onWorkspaceChanged();
+      const rendered = await renderPdfBytesToPages(copy, 1.75);
+      setPages(rendered);
+      setStatusMsg(`Halaman ${currentPage + 1} diputar +90°.`);
+    } catch (err) {
+      setStatusMsg(`Gagal memutar halaman: ${String(err)}`);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function sendActiveDocToPdfTools(targetMode: PdfToolMode) {
+    if (!activeDoc) {
+      onNavigateTab('alat-pdf', targetMode);
+      return;
+    }
+    const buf = await activeDoc.signableBytes.arrayBuffer();
+    const pdfName = activeDoc.name.toLowerCase().endsWith('.pdf')
+      ? activeDoc.name
+      : `${activeDoc.name}.pdf`;
+    const file = new File([buf], pdfName, { type: 'application/pdf' });
+    onNavigateTab('alat-pdf', targetMode, file);
+  }
+
   async function handleRemoveWorkspaceDoc(doc: WorkspaceDoc) {
     await deleteWorkspaceDoc(doc.id);
     if (activeDocId === doc.id) {
@@ -596,9 +642,16 @@ export function TandaTanganTab({
             <button
               type="button"
               className="para-tab para-tab--sm"
+              onClick={() => onNavigateTab('alat-pdf', 'merge')}
+            >
+              Alat PDF →
+            </button>
+            <button
+              type="button"
+              className="para-tab para-tab--sm"
               onClick={() => onNavigateTab('konversi')}
             >
-              Buka Konversi →
+              Konversi →
             </button>
           </div>
         )}
@@ -836,6 +889,27 @@ export function TandaTanganTab({
                 >
                   +
                 </button>
+                {activeDoc?.signableKind === 'pdf' && (
+                  <>
+                    <button
+                      type="button"
+                      className="para-tab para-tab--sm"
+                      disabled={busy}
+                      onClick={() => void handleRotateCurrentPageInPlace()}
+                      title="Putar halaman ini 90 derajat"
+                    >
+                      ↻ Putar Hal
+                    </button>
+                    <button
+                      type="button"
+                      className="para-tab para-tab--sm"
+                      onClick={() => void sendActiveDocToPdfTools('compress')}
+                      title="Kompres atau pisahkan halaman PDF ini"
+                    >
+                      Kompres / Pisah
+                    </button>
+                  </>
+                )}
                 {activeDoc?.signableKind === 'image' && (
                   <button
                     type="button"
@@ -1087,7 +1161,48 @@ export function TandaTanganTab({
             )}
           </div>
 
-          {/* Panel 2: Spesifikasi Keluaran & Segel */}
+          {/* Panel 2: Pintasan Cepat Alat PDF */}
+          <div className="section-panel studio-panel studio-desktop-extra">
+            <div className="studio-panel__head">
+              <h3 className="studio-panel__title">Alat Cepat PDF</h3>
+            </div>
+            <div className="pdf-quick-grid">
+              <button
+                type="button"
+                className="pdf-quick-btn"
+                onClick={() => onNavigateTab('alat-pdf', 'merge')}
+              >
+                <strong>Gabung PDF</strong>
+                <span>Merge berkas</span>
+              </button>
+              <button
+                type="button"
+                className="pdf-quick-btn"
+                onClick={() => void sendActiveDocToPdfTools('split')}
+              >
+                <strong>Pisah Hal</strong>
+                <span>Split / ekstrak</span>
+              </button>
+              <button
+                type="button"
+                className="pdf-quick-btn"
+                onClick={() => void sendActiveDocToPdfTools('rotate')}
+              >
+                <strong>Putar Scan</strong>
+                <span>Atur urutan</span>
+              </button>
+              <button
+                type="button"
+                className="pdf-quick-btn"
+                onClick={() => void sendActiveDocToPdfTools('compress')}
+              >
+                <strong>Kompres</strong>
+                <span>Kecilkan MB</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Panel 3: Spesifikasi Keluaran & Segel */}
           <div className="section-panel studio-panel studio-desktop-extra">
             <div className="studio-panel__head">
               <h3 className="studio-panel__title">Pengaturan Keluaran</h3>

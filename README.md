@@ -7,6 +7,7 @@ Atsify adalah aplikasi penandatanganan dokumen digital (E-Sign) dan konversi ber
 ## Fitur Utama
 
 - **Antrean Multi-Dokumen (Menunggu & Selesai)**: Buka beberapa berkas sekaligus (`PDF`, `DOCX`, `XLSX`, `PPTX`, `IPYNB`, gambar, teks); dokumen otomatis dikelompokkan dalam status Menunggu dan Selesai.
+- **Studio Alat PDF Lengkap**: Gabung beberapa PDF/lampiran (*Merge*), pisah atau ekstrak rentang halaman (*Split*), putar orientasi scan & susun ulang halaman (*Rotate*), serta kompres ukuran berkas PDF (*Compress*).
 - **Ekstraksi Tanda Tangan Otomatis**: Impor foto tanda tangan kertas atau PDF; latar belakang kertas dibersihkan otomatis menjadi gambar transparan siap pakai.
 - **Kirim Cepat ke Aplikasi Pesan**: Bagikan dokumen selesai atau hasil konversi lewat Email, Telegram, dan menu berbagi lainnya lengkap dengan template pesan judul dokumen.
 - **Riwayat Perangkat Persisten**: Catatan dokumen yang dibuka, ditandatangani, dan dikonversi tersimpan aman di perangkat masing-masing.

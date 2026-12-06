@@ -106,6 +106,16 @@ export function App() {
               </div>
               <span className="para-badge">Multi-Format</span>
             </div>
+
+            <div className="para-strip para-strip--tint reveal-item">
+              <div>
+                <strong>Studio Alat PDF: Gabung, Pisah Halaman, Putar Scan &amp; Kompres Ukuran</strong>
+                <div style={{ fontSize: 13.5, color: 'var(--text-secondary)', marginTop: 2 }}>
+                  Satukan banyak dokumen lampiran, ekstrak rentang halaman pilihan, perbaiki orientasi hasil scan miring, dan kecilkan ukuran MB PDF untuk syarat unggah portal secara instan.
+                </div>
+              </div>
+              <span className="para-badge">Alat PDF</span>
+            </div>
           </div>
         </section>
 

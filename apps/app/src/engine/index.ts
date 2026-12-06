@@ -1,7 +1,21 @@
 import * as Comlink from 'comlink';
-import type { EngineApi, ExtractedSignature, OutFile, Placement, SignedOutput } from './engine.worker';
+import type {
+  EngineApi,
+  ExtractedSignature,
+  OutFile,
+  PdfCompressStats,
+  Placement,
+  SignedOutput,
+} from './engine.worker';
 
-export type { EngineApi, ExtractedSignature, OutFile, Placement, SignedOutput };
+export type {
+  EngineApi,
+  ExtractedSignature,
+  OutFile,
+  PdfCompressStats,
+  Placement,
+  SignedOutput,
+};
 
 let remoteInstance: Comlink.Remote<EngineApi> | null = null;
 

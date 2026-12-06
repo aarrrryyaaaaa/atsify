@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { getEngine } from './engine';
+import { AlatPdfTab, type PdfToolMode } from './components/AlatPdfTab';
 import { AtsifySplashLoader } from './components/AtsifySplashLoader';
 import { BrankasTab } from './components/BrankasTab';
 import { TandaTanganTab } from './components/TandaTanganTab';
@@ -20,7 +21,7 @@ import {
   type WorkspaceDoc,
 } from './vault/store';
 
-type TabId = 'ttd' | 'brankas' | 'konversi' | 'riwayat' | 'bantuan';
+type TabId = 'ttd' | 'alat-pdf' | 'brankas' | 'konversi' | 'riwayat' | 'bantuan';
 
 export function App() {
   const [activeTab, setActiveTab] = useState<TabId>('ttd');
@@ -30,7 +31,10 @@ export function App() {
   const [history, setHistory] = useState<ActivityItem[]>([]);
   const [engineReady, setEngineReady] = useState(false);
   const [showSplash, setShowSplash] = useState(true);
+
   const [pendingConvertFiles, setPendingConvertFiles] = useState<File[] | null>(null);
+  const [pdfToolMode, setPdfToolMode] = useState<PdfToolMode>('merge');
+  const [pendingPdfToolFile, setPendingPdfToolFile] = useState<File | null>(null);
   const [openChoiceFiles, setOpenChoiceFiles] = useState<File[] | null>(null);
   const [importingExternal, setImportingExternal] = useState(false);
 
@@ -105,7 +109,6 @@ export function App() {
         }
         setActiveTab('ttd');
       } catch {
-        // Fallback to Konversi if file is an archive (.zip) or non-renderable binary
         setPendingConvertFiles(files);
         setActiveTab('konversi');
       } finally {
@@ -155,6 +158,18 @@ export function App() {
     }
   }
 
+  function handleNavigateStudioTab(
+    tab: 'alat-pdf' | 'brankas' | 'konversi' | 'riwayat' | 'bantuan',
+    mode?: PdfToolMode,
+    docFile?: File,
+  ) {
+    if (tab === 'alat-pdf') {
+      if (mode) setPdfToolMode(mode);
+      if (docFile) setPendingPdfToolFile(docFile);
+    }
+    setActiveTab(tab);
+  }
+
   return (
     <>
       {showSplash && (
@@ -184,6 +199,13 @@ export function App() {
               onClick={() => setActiveTab('ttd')}
             >
               Tanda Tangan
+            </button>
+            <button
+              type="button"
+              className={`para-tab ${activeTab === 'alat-pdf' ? 'para-tab--active' : ''}`}
+              onClick={() => setActiveTab('alat-pdf')}
+            >
+              Alat PDF
             </button>
             <button
               type="button"
@@ -227,7 +249,18 @@ export function App() {
                 onSelectDoc={setActiveDocId}
                 onRefreshSignatures={refreshSignatures}
                 onWorkspaceChanged={refreshWorkspace}
-                onNavigateTab={(tab) => setActiveTab(tab)}
+                onNavigateTab={handleNavigateStudioTab}
+              />
+            )}
+            {activeTab === 'alat-pdf' && (
+              <AlatPdfTab
+                initialMode={pdfToolMode}
+                initialPdfFile={pendingPdfToolFile}
+                onInitialConsumed={() => setPendingPdfToolFile(null)}
+                onSendToESign={async (file) => {
+                  await importExternalFilesToESign([file]);
+                }}
+                onHistoryChanged={refreshHistory}
               />
             )}
             {activeTab === 'brankas' && (
@@ -256,7 +289,7 @@ export function App() {
           <div className="studio-footer__left">
             <strong>Atsify v1.2</strong>
             <span>·</span>
-            <span>E-Sign Multi-Dokumen &amp; Konversi Berkas Universal</span>
+            <span>E-Sign, Alat PDF (Gabung · Pisah · Putar · Kompres) &amp; Konversi Berkas</span>
             <span>·</span>
             <span>Apache-2.0</span>
           </div>
@@ -269,13 +302,20 @@ export function App() {
           </div>
         </footer>
 
-        <nav className="mobile-bottom-nav mobile-bottom-nav--4" aria-label="Navigasi seluler">
+        <nav className="mobile-bottom-nav mobile-bottom-nav--5" aria-label="Navigasi seluler">
           <button
             type="button"
             className={`para-tab ${activeTab === 'ttd' ? 'para-tab--active' : ''}`}
             onClick={() => setActiveTab('ttd')}
           >
             E-Sign
+          </button>
+          <button
+            type="button"
+            className={`para-tab ${activeTab === 'alat-pdf' ? 'para-tab--active' : ''}`}
+            onClick={() => setActiveTab('alat-pdf')}
+          >
+            Alat PDF
           </button>
           <button
             type="button"
@@ -313,7 +353,7 @@ export function App() {
         >
           <div
             className="preview-modal"
-            style={{ width: 'min(480px, 100%)', padding: 22 }}
+            style={{ width: 'min(520px, 100%)', padding: 22 }}
             onClick={(e) => e.stopPropagation()}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
@@ -332,10 +372,10 @@ export function App() {
             </p>
             <div
               style={{
-                background: 'var(--bg-subtle)',
+                background: 'var(--bg-canvas)',
                 border: '1px solid var(--border-hairline)',
                 padding: '10px 12px',
-                marginBottom: 18,
+                marginBottom: 16,
                 maxHeight: 110,
                 overflowY: 'auto',
                 fontSize: 13,
@@ -348,7 +388,7 @@ export function App() {
                 </div>
               ))}
             </div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
               <button
                 type="button"
                 className="para-btn"
@@ -364,6 +404,20 @@ export function App() {
               <button
                 type="button"
                 className="para-btn para-btn--warm"
+                disabled={importingExternal}
+                onClick={() => {
+                  const files = openChoiceFiles;
+                  setOpenChoiceFiles(null);
+                  setPdfToolMode(files.length > 1 ? 'merge' : 'compress');
+                  setPendingPdfToolFile(files[0] ?? null);
+                  setActiveTab('alat-pdf');
+                }}
+              >
+                Alat PDF
+              </button>
+              <button
+                type="button"
+                className="para-btn para-btn--secondary"
                 disabled={importingExternal}
                 onClick={() => {
                   const files = openChoiceFiles;
