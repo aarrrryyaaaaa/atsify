@@ -20,7 +20,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: 'npm'
 
       - name: Setup Java 17
         uses: actions/setup-java@v4
@@ -28,18 +27,19 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK & NDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android NDK r27
+      - name: Configure Preinstalled Android SDK & NDK r27
         run: |
-          sdkmanager --install "ndk;27.0.12077973" "platforms;android-34" "build-tools;34.0.0"
-          echo "NDK_HOME=$ANDROID_HOME/ndk/27.0.12077973" >> $GITHUB_ENV
+          export ANDROID_SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$ANDROID_SDK_ROOT" >> $GITHUB_ENV
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT" >> $GITHUB_ENV
+          yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+          "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --install "platform-tools" "platforms;android-34" "build-tools;34.0.0" "ndk;27.0.12077973"
+          echo "NDK_HOME=$ANDROID_SDK_ROOT/ndk/27.0.12077973" >> $GITHUB_ENV
 
       - name: Setup Rust & Android Targets
         uses: dtolnay/rust-toolchain@stable
         with:
-          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android,wasm32-unknown-unknown
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
 
       - name: Install Dependencies & Build Frontend
         working-directory: apps/app
@@ -50,7 +50,7 @@ jobs:
       - name: Initialize & Build Tauri Android APK + AAB
         working-directory: apps/app
         run: |
-          npx tauri android init
+          npx tauri android init --ci || npx tauri android init
           npx tauri android build --apk --aab
 
       - name: Upload Android Store Artifacts
@@ -61,13 +61,16 @@ jobs:
             apps/app/src-tauri/gen/android/app/build/outputs/apk/**/*.apk
             apps/app/src-tauri/gen/android/app/build/outputs/bundle/**/*.aab
 
-      - name: Attach APK & AAB to GitHub Release (on tag)
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Attach APK & AAB to Latest GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          TAG_NAME="${GITHUB_REF_NAME}"
+          if [[ "$TAG_NAME" != v* ]]; then
+            TAG_NAME=$(gh release view --json tagName -q .tagName || echo "v1.2.0")
+          fi
           for f in apps/app/src-tauri/gen/android/app/build/outputs/apk/universal/release/*.apk apps/app/src-tauri/gen/android/app/build/outputs/bundle/universalRelease/*.aab; do
             if [ -f "$f" ]; then
-              gh release upload "${GITHUB_REF_NAME}" "$f" --clobber
+              gh release upload "$TAG_NAME" "$f" --clobber
             fi
           done
