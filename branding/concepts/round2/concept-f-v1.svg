@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">Atsify — Concept F v1: ATS Crest (Open Privacy Seal + Continuous Signature)</title>
+  <!-- Construction: 256x256 canvas.
+       Smooth outer circular privacy seal (r=98, stroke=24, open at top-right) sweeping cleanly
+       into a rhythmic inner signature curve + crisp A-nib peak at center. -->
+  <g id="symbol" fill="#161616">
+    <!-- Smooth open circular seal (270° arc from top-right counter-clockwise to right-bottom, curving inward) -->
+    <path d="
+      M 186 44
+      A 12 12 0 0 1 172 64
+      A 76 76 0 1 0 204 128
+      A 12 12 0 0 1 228 128
+      A 100 100 0 1 1 186 44
+      Z
+    "/>
+    <!-- Inner minimalist A-nib / cursive signature mark -->
+    <path d="
+      M 84 164
+      L 118 80
+      C 122 70 134 70 138 80
+      L 172 164
+      A 12 12 0 0 1 150 173
+      L 128 118
+      L 106 173
+      A 12 12 0 0 1 84 164
+      Z
+    "/>
+    <!-- Sweeping signature underline / S-crest across base of A -->
+    <path d="
+      M 74 150
+      C 104 134 152 134 186 112
+      A 10 10 0 0 1 198 128
+      C 160 154 112 154 84 168
+      A 10 10 0 0 1 74 150
+      Z
+    "/>
+  </g>
+</svg>

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">Atsify — Concept C v2: ATS Seal (Monogram A + T/S Slash inside Chamfered Vault)</title>
+  <!-- Construction: 256x256 canvas.
+       Chamfered octagonal vault seal (28-unit wall thickness, 36-unit chamfers) open at top-right
+       where a bold 45-degree stylus/check stroke slices cleanly toward a geometric A inside.
+       Clear 18-unit negative channel around the stylus so nothing pinches or overlaps. -->
+  <g id="symbol" fill="#161616">
+    <!-- Outer chamfered local-vault seal (open top-right) -->
+    <path d="
+      M 64 28
+      L 148 28
+      L 148 56
+      L 76 56
+      L 56 76
+      L 56 180
+      L 76 200
+      L 180 200
+      L 200 180
+      L 200 116
+      L 228 116
+      L 228 192
+      L 192 228
+      L 64 228
+      L 28 192
+      L 28 64
+      Z
+    "/>
+    <!-- Crisp geometric A inside the vault -->
+    <path fill-rule="evenodd" d="
+      M 108 82
+      L 136 82
+      L 168 174
+      L 142 174
+      L 135 152
+      L 109 152
+      L 102 174
+      L 76 174
+      Z
+      M 122 104
+      L 114 130
+      L 130 130
+      Z
+    "/>
+    <!-- Bold 45-degree pen / sign stroke entering cleanly from top-right -->
+    <path d="
+      M 214 22
+      L 234 42
+      L 182 94
+      L 162 94
+      L 162 74
+      Z
+    "/>
+  </g>
+</svg>

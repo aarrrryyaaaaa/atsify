@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">Atsify — Concept C v3: ATS Monogram Seal (Interlocking A-T-S Emblem)</title>
+  <!-- Construction: 256x256 canvas, 24-unit stroke weight, exact 45° chamfers, 20-unit gaps.
+       An ownable geometric monogram combining A, T, and S inside a faceted octagonal vault seal:
+       - Top horizontal bar forms the T roof and frames the top of the seal.
+       - Left diagonal + middle bridge forms the A peak and central T stem.
+       - Right stepped S-ribbon wraps around to close the signature/seal loop.
+       Zero edit-pencil cliché; reads clearly as a cohesive ATS personal seal. -->
+  <g id="symbol" fill="#161616">
+    <!-- Outer faceted vault frame (left + bottom + top-left) -->
+    <path d="
+      M 68 28
+      L 204 28
+      L 228 52
+      L 228 84
+      L 200 84
+      L 200 56
+      L 76 56
+      L 56 76
+      L 56 180
+      L 76 200
+      L 188 200
+      L 200 188
+      L 200 132
+      L 228 132
+      L 228 196
+      L 196 228
+      L 68 228
+      L 28 188
+      L 28 68
+      Z
+    "/>
+    <!-- Inner A + T monogram: left A leg, apex, T-stem & crossbar -->
+    <path d="
+      M 76 176
+      L 104 82
+      L 148 82
+      L 148 106
+      L 132 106
+      L 132 176
+      L 108 176
+      L 108 148
+      L 98 176
+      Z
+    "/>
+    <!-- Inner S / signature ribbon on the right -->
+    <path d="
+      M 156 82
+      L 184 82
+      L 184 106
+      L 172 106
+      L 172 118
+      L 184 118
+      L 184 176
+      L 148 176
+      L 148 152
+      L 160 152
+      L 160 140
+      L 148 140
+      L 148 82
+      Z
+    "/>
+  </g>
+</svg>

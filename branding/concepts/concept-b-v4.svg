@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">Atsify — Concept B: Morph Ribbon (Document Fold to Signature Sweep)</title>
+  <!-- Construction: 256x256 canvas.
+       Two sleek, non-overlapping ribbons separated by a crisp 20-unit diagonal channel:
+       - Top-left: sharp folded file corner (90° & 45° geometry) representing source files.
+       - Bottom-right: smooth rounded-corner signature sweep flowing into a 45° pen-nib terminal.
+       Zero self-intersections, zero steps/slivers, big open negative space for 16px clarity. -->
+  <g id="symbol" fill="#161616">
+    <!-- Top-left angular document fold -->
+    <path d="
+      M 36 48
+      Q 36 32 52 32
+      L 176 32
+      L 208 64
+      L 176 96
+      L 74 96
+      L 74 168
+      L 36 206
+      Z
+    "/>
+    <!-- Middle diagonal morph bar + bottom-right curved signature hook -->
+    <path d="
+      M 186 114
+      L 220 80
+      L 220 208
+      Q 220 224 204 224
+      L 84 224
+      Q 46 224 46 186
+      Q 46 166 64 148
+      L 116 96
+      L 144 124
+      L 94 174
+      Q 88 180 94 188
+      Q 98 192 106 192
+      L 186 192
+      Z
+    "/>
+  </g>
+</svg>

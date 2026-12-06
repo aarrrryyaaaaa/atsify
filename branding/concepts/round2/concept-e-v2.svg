@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">Atsify — Concept E v2: Morph Prism (File Layer Transform + Sign)</title>
+  <!-- Construction: 256x256 canvas.
+       Rear rounded-square file frame (#5C5C5C, stroke=26, corner r=24) in top-left,
+       cleanly separated by an 18-unit channel from a sleek front signed card (#161616, corner r=24)
+       bearing ONE bold negative-space signature-check / pen-sweep mark (survives 16px cleanly). -->
+  <g id="symbol">
+    <!-- Rear source-file layer -->
+    <path fill="#5C5C5C" d="
+      M 44 24
+      L 152 24
+      A 24 24 0 0 1 176 48
+      L 176 70
+      L 150 70
+      L 150 50
+      L 46 50
+      L 46 154
+      L 66 154
+      L 66 180
+      L 44 180
+      A 24 24 0 0 1 20 156
+      L 20 48
+      A 24 24 0 0 1 44 24
+      Z
+    "/>
+    <!-- Front signed/converted card with bold single-stroke check-nib cutout -->
+    <path fill="#161616" fill-rule="evenodd" d="
+      M 108 86
+      L 212 86
+      A 24 24 0 0 1 236 110
+      L 236 212
+      A 24 24 0 0 1 212 236
+      L 108 236
+      A 24 24 0 0 1 84 212
+      L 84 110
+      A 24 24 0 0 1 108 86
+      Z
+      M 122 162
+      A 11 11 0 0 1 138 147
+      L 153 162
+      L 186 129
+      A 11 11 0 0 1 202 145
+      L 161 186
+      A 11 11 0 0 1 145 186
+      Z
+    "/>
+  </g>
+</svg>

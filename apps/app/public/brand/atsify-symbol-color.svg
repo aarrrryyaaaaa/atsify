@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">Atsify — Primary Symbol (Forge Vermilion)</title>
+  <path fill="#D94F2A" fill-rule="evenodd" d="
+    M 123 22
+    L 35 110
+    L 59 152
+    L 37 234
+    L 84.7 234
+    L 96 192
+    L 160 192
+    L 171.3 234
+    L 219 234
+    L 197 152
+    L 221 110
+    L 133 22
+    L 133 81
+    A 16 16 0 1 1 123 81
+    Z
+    M 128 134
+    L 104 176
+    L 152 176
+    Z
+  "/>
+</svg>

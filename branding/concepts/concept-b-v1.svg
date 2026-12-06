@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">Atsify — Concept B: Morph Stroke (Transform + Signature Ribbon)</title>
+  <!-- Construction: 256x256 canvas.
+       Two bold interlocking geometric ribbons:
+       1) Upper-left crisp document-corner L-block morphing via a 45-degree chamfer into an ascending peak.
+       2) Lower-right sweeping S/signature stroke ending in a crisp pen terminal.
+       Together they form a dynamic diagonal flow ("morphing file into signed state") and echo A + S. -->
+  <g id="symbol" fill="#161616">
+    <!-- Upper angular file-corner / A-apex element -->
+    <path d="
+      M 40 132
+      L 40 52
+      Q 40 36 56 36
+      L 148 36
+      L 196 84
+      L 156 124
+      L 128 96
+      L 88 96
+      L 88 132
+      Z
+    "/>
+    <!-- Lower fluid signature / transform stroke -->
+    <path d="
+      M 216 124
+      L 216 204
+      Q 216 220 200 220
+      L 108 220
+      L 60 172
+      L 100 132
+      L 128 160
+      L 168 160
+      L 168 124
+      Z
+    "/>
+    <!-- Central precision signature dot / pivot -->
+    <circle cx="128" cy="128" r="20"/>
+  </g>
+</svg>

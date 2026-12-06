@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><title>Atsify logo</title><g transform="translate(-17.66 -22.78) scale(1.138)">
+  <title id="title">Atsify — Small-Size Optical Cut (16px Favicon)</title>
+  <path fill="#D94F2A" fill-rule="evenodd" d="
+    M 121 20
+    L 33 108
+    L 57 152
+    L 35 236
+    L 84.7 236
+    L 96 194
+    L 160 194
+    L 171.3 236
+    L 221 236
+    L 199 152
+    L 223 108
+    L 135 20
+    L 135 80
+    A 18 18 0 1 1 121 80
+    Z
+    M 128 130
+    L 101 178
+    L 155 178
+    Z
+  "/>
+</g></svg>

@@ -1,0 +1,12 @@
+target/
+node_modules/
+dist/
+apps/app/src/engine/pkg/
+apps/video/out/
+deploy/microsoft-store/stage/
+deploy/microsoft-store/*.msix
+.agents/
+*.jks
+key.properties
+.DS_Store
+Thumbs.db

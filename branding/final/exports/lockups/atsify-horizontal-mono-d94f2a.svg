@@ -1,0 +1,15 @@
+<svg fill="#d94f2a" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 256" width="680" height="256" role="img" aria-labelledby="title"><title>Atsify horizontal logo</title>
+  <title id="title">Atsify — Horizontal Lockup (Light Background)</title>
+  <g id="symbol" transform="translate(22,28) scale(0.78125)" fill="#d94f2a">
+    <path fill-rule="evenodd" d="M123 22 L35 110 L59 152 L37 234 L84.7 234 L96 192 L160 192 L171.3 234 L219 234 L197 152 L221 110 L133 22 L133 81 A16 16 0 1 1 123 81 Z M128 134 L104 176 L152 176 Z"/>
+  </g>
+  <g id="wordmark" fill="#d94f2a">
+    <path fill-rule="evenodd" d="M268 74 H292 L326 180 H305 L298 156 H262 L255 180 H234 Z M280 95 L267 139 H293 Z"/>
+    <path d="M350 78 H368 V102 H386 V118 H368 V156 Q368 164 376 164 H386 V180 H372 Q350 180 350 158 V118 H336 V102 H350 Z"/>
+    <path d="M454 114 C446 102 434 99 422 99 C404 99 394 110 394 123 C394 137 405 143 422 146 C434 148 440 151 440 158 C440 165 433 168 424 168 C414 168 406 163 402 156 L390 166 C398 177 410 182 425 182 C445 182 457 171 457 156 C457 141 445 135 428 132 C416 130 411 127 411 121 C411 116 416 113 423 113 C431 113 438 117 442 123 Z"/>
+    <circle cx="481" cy="83" r="10"/>
+    <rect x="472" y="102" width="18" height="78" rx="4"/>
+    <path d="M526 74 H552 V90 H532 Q526 90 526 96 V102 H548 V118 H526 V180 H508 V118 H496 V102 H508 V92 Q508 74 526 74 Z"/>
+    <path d="M558 102 H578 L595 154 L612 102 H632 L597 206 H577 L585 180 L583 180 Z"/>
+  </g>
+</svg>

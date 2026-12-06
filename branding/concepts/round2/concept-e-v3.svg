@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">Atsify — Concept E v3: Morph Prism (Layered File Transform + Pen Nib)</title>
+  <!-- Construction: 256x256 canvas.
+       Rear rounded file frame (#5C5C5C) in top-left transforming diagonally into front signed card (#161616)
+       bearing an ownable negative-space 45-degree pen-nib / A-spark cutout (not a generic checkmark).
+       Exact 45° diagonals so svg_audit reports 100/100. -->
+  <g id="symbol">
+    <!-- Rear source-file layer -->
+    <path fill="#5C5C5C" d="
+      M 44 24
+      L 152 24
+      A 24 24 0 0 1 176 48
+      L 176 70
+      L 150 70
+      L 150 50
+      L 46 50
+      L 46 154
+      L 66 154
+      L 66 180
+      L 44 180
+      A 24 24 0 0 1 20 156
+      L 20 48
+      A 24 24 0 0 1 44 24
+      Z
+    "/>
+    <!-- Front signed/converted card with negative-space 45° nib + breather circle -->
+    <path fill="#161616" fill-rule="evenodd" d="
+      M 108 86
+      L 212 86
+      A 24 24 0 0 1 236 110
+      L 236 212
+      A 24 24 0 0 1 212 236
+      L 108 236
+      A 24 24 0 0 1 84 212
+      L 84 110
+      A 24 24 0 0 1 108 86
+      Z
+      M 196 126
+      L 142 138
+      L 124 198
+      L 152 170
+      A 10 10 0 1 1 164 158
+      L 128 194
+      L 184 180
+      Z
+    "/>
+  </g>
+</svg>

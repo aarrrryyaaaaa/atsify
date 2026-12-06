@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">Atsify — Concept A: Atsify Nib (Letterform A + Pen Nib)</title>
+  <!-- Construction: 256x256 canvas, 16-unit grid.
+       Outer silhouette: symmetric geometric pen-nib / letter A body with 45-degree shoulder chamfers,
+       tapered base feet, and a negative-space central breather hole + ink slit forming the A counter.
+       All coordinates exact integers; stroke gaps >= 16 units so it reads sharply at 16px. -->
+  <path fill="#161616" fill-rule="evenodd" d="
+    M 128 20
+    L 216 112
+    L 196 156
+    L 220 228
+    L 168 228
+    L 154 188
+    L 102 188
+    L 88 228
+    L 36 228
+    L 60 156
+    L 40 112
+    Z
+    M 128 36
+    L 120 36
+    L 120 96
+    A 20 20 0 1 0 136 96
+    L 136 36
+    Z
+    M 128 138
+    L 106 164
+    L 150 164
+    Z
+  "/>
+</svg>

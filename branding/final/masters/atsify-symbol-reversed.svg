@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">Atsify — Reversed Optical Cut (White on Dark)</title>
+  <path fill="#FFFFFF" fill-rule="evenodd" d="
+    M 122 24
+    L 37 110
+    L 61 152
+    L 39 232
+    L 83 232
+    L 94 190
+    L 162 190
+    L 173 232
+    L 217 232
+    L 195 152
+    L 219 110
+    L 134 24
+    L 134 80
+    A 17 17 0 1 1 122 80
+    Z
+    M 128 132
+    L 102 178
+    L 154 178
+    Z
+  "/>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 676 256" width="676" height="256" role="img" aria-labelledby="title">
+  <title id="title">Atsify — Concept C Lockup</title>
+  <g id="symbol" transform="translate(24,28) scale(0.78125)" fill="#161616">
+    <path fill-rule="evenodd" d="M32 48 L150 48 L150 78 L124 78 L124 208 L94 208 L94 166 L64 166 L52 208 L20 208 L66 78 L32 78 Z M94 94 L74 140 L94 140 Z"/>
+    <path d="M180 48 L234 48 L234 78 L192 78 L192 114 L218 114 L234 130 L234 188 L214 208 L142 208 L142 178 L202 178 L202 142 L176 142 L160 126 L160 68 Z"/>
+  </g>
+  <g id="wordmark" fill="#161616">
+    <!-- A -->
+    <path fill-rule="evenodd" d="M266 76 H290 L324 180 H304 L297 156 H259 L252 180 H232 Z M278 96 L264 140 H292 Z"/>
+    <!-- t -->
+    <path d="M348 78 H366 V102 H384 V118 H366 V156 Q366 164 374 164 H384 V180 H370 Q348 180 348 158 V118 H334 V102 H348 Z"/>
+    <!-- s -->
+    <path d="M408 102 H454 V118 H416 V132 H444 L456 144 V168 L444 180 H396 V164 H438 V148 H410 L398 136 V112 Z"/>
+    <!-- i -->
+    <rect x="472" y="74" width="18" height="18" rx="3"/>
+    <rect x="472" y="102" width="18" height="78"/>
+    <!-- f -->
+    <path d="M520 74 H552 V90 H530 V102 H548 V118 H530 V180 H512 V118 H500 V102 H512 V82 Q512 74 520 74 Z"/>
+    <!-- y -->
+    <path d="M560 102 H580 L596 154 L612 102 H632 L598 206 H578 L586 180 L584 180 Z"/>
+  </g>
+</svg>

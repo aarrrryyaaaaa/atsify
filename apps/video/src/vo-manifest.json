@@ -1,0 +1,58 @@
+{
+  "fps": 30,
+  "totalFrames": 1292,
+  "totalDurationSec": 43.07,
+  "voiceModel": "F5-TTS-INDO-FINETUNE-V2 (Young Indonesian Male Studio Projected)",
+  "scenes": [
+    {
+      "id": "hook",
+      "act": "hook",
+      "file": "vo/vo-01-hook.mp3",
+      "subtitle": "Masih kirim kontrak penting ke situs luar? Jangan ambil risiko! Pakai Atsify, jauh lebih aman.",
+      "audioDurationSec": 6.98,
+      "audioDurationFrames": 210,
+      "startFrame": 0,
+      "durationInFrames": 223
+    },
+    {
+      "id": "import-doc",
+      "act": "showcase",
+      "file": "vo/vo-02-import-doc.mp3",
+      "subtitle": "Masukkan file kontrak, DOCX/XLSX, atau gambar — seluruh halaman langsung tampil jernih.",
+      "audioDurationSec": 8.66,
+      "audioDurationFrames": 260,
+      "startFrame": 223,
+      "durationInFrames": 274
+    },
+    {
+      "id": "detect-ttd",
+      "act": "showcase",
+      "file": "vo/vo-03-detect-ttd.mp3",
+      "subtitle": "Import tanda tangan dari foto atau PDF — otomatis terdeteksi & latar kertas langsung bersih!",
+      "audioDurationSec": 8.59,
+      "audioDurationFrames": 258,
+      "startFrame": 497,
+      "durationInFrames": 272
+    },
+    {
+      "id": "sign-convert",
+      "act": "climax",
+      "file": "vo/vo-04-sign-convert.mp3",
+      "subtitle": "Geser & atur ukuran TTD, cek pratinjau SHA-256, plus konversi aneka format berkas secepat kilat.",
+      "audioDurationSec": 8.65,
+      "audioDurationFrames": 260,
+      "startFrame": 769,
+      "durationInFrames": 273
+    },
+    {
+      "id": "close",
+      "act": "close",
+      "file": "vo/vo-05-close.mp3",
+      "subtitle": "Diproses langsung di perangkat Anda. Tersedia di Windows, Android, dan Web.",
+      "audioDurationSec": 7.58,
+      "audioDurationFrames": 228,
+      "startFrame": 1042,
+      "durationInFrames": 250
+    }
+  ]
+}

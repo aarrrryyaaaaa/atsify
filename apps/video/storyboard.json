@@ -1,0 +1,65 @@
+{
+  "meta": {
+    "title": "Atsify — Commercial Launch Film",
+    "durationSec": 43.07,
+    "fps": 30,
+    "width": 1920,
+    "height": 1080,
+    "narrativeStructure": "problem-solution",
+    "fonts": {
+      "display": { "family": "Space Grotesk", "weights": ["700"] },
+      "body": { "family": "Plus Jakarta Sans", "weights": ["400", "600", "700"] }
+    },
+    "colors": {
+      "background": "#FBF7F0",
+      "surface": "#FFFFFF",
+      "tint": "#F5EADB",
+      "primary": "#3D2117",
+      "muted": "#7A5342",
+      "accent": "#D94F2A",
+      "highlight": "#FCE8DD"
+    }
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "act": "hook",
+      "startFrame": 0,
+      "durationInFrames": 223,
+      "purpose": "Open with restrained studio typography and flubber logo morph sequence into the Atsify Nib.",
+      "transitionOut": "Compound scale + opacity glide into clean desktop workspace."
+    },
+    {
+      "id": "import-doc",
+      "act": "showcase",
+      "startFrame": 223,
+      "durationInFrames": 274,
+      "purpose": "Demonstrate multi-page document preview with real Indonesian contract copy cleanly centered inside the frame.",
+      "transitionOut": "Smooth rightward slide into signature extraction macro stage."
+    },
+    {
+      "id": "detect-ttd",
+      "act": "showcase",
+      "startFrame": 497,
+      "durationInFrames": 272,
+      "purpose": "Keynote-style one-shot diagonal before/after reveal converting paper signature into clean transparent ink.",
+      "transitionOut": "Smooth slide and scale into contract signature placement."
+    },
+    {
+      "id": "sign-convert",
+      "act": "climax",
+      "startFrame": 769,
+      "durationInFrames": 273,
+      "purpose": "Apply extracted signature to real contract sheet + cascade clean format conversion strips.",
+      "transitionOut": "Compound dissolve into multi-device closing lockup."
+    },
+    {
+      "id": "close",
+      "act": "close",
+      "startFrame": 1042,
+      "durationInFrames": 250,
+      "purpose": "Unite laptop + mobile frames into final logo morph lockup and platform summary.",
+      "transitionOut": "Hold cleanly to final frame."
+    }
+  ]
+}

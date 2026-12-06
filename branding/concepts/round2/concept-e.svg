@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">Atsify — Concept E: Morph Prism</title>
+  <g id="symbol">
+    <path fill="#5C5C5C" d="M44 24 L152 24 A24 24 0 0 1 176 48 L176 70 L150 70 L150 50 L46 50 L46 154 L66 154 L66 180 L44 180 A24 24 0 0 1 20 156 L20 48 A24 24 0 0 1 44 24 Z"/>
+    <path fill="#161616" fill-rule="evenodd" d="M108 86 L212 86 A24 24 0 0 1 236 110 L236 212 A24 24 0 0 1 212 236 L108 236 A24 24 0 0 1 84 212 L84 110 A24 24 0 0 1 108 86 Z M188 122 L132 137 L146 164 L124 186 L136 198 L158 176 L185 190 L200 134 L172 162 A10 10 0 1 1 160 150 Z"/>
+  </g>
+</svg>

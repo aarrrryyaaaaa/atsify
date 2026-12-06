@@ -1,0 +1,53 @@
+{
+  "brand": "Atsify",
+  "tagline": "Sign & Convert, 100% Local",
+  "brief": "Aplikasi lintas platform (Android, Windows, dan PWA Web) berbasis Rust untuk menandatangani dokumen (E-Sign) serta mengonversi berbagai format file secara 100% lokal di perangkat tanpa database server.",
+  "adjectives": [
+    "Cepat",
+    "Presisi",
+    "Pribadi (Local-First)",
+    "Serbaguna",
+    "Modern"
+  ],
+  "criteria": "Tajam hingga 16 px, bebas klise biru/kertas, mencerminkan identitas ATS (Arya Toni Saputra) serta ketangguhan Rust.",
+  "industry": "software",
+  "mockups": [
+    "app-icon",
+    "website",
+    "favicon-tab",
+    "readme",
+    "terminal",
+    "business-card"
+  ],
+  "nav": [
+    "E-Sign",
+    "Convert",
+    "Local Vault"
+  ],
+  "brand_color": "#D94F2A",
+  "tile_color": "#D94F2A",
+  "greyscale": false,
+  "designer": "Atsify Identity System (logo-design-skill)",
+  "round": 2,
+  "concepts": [
+    {
+      "name": "Atsify Nib",
+      "symbol": "masters/atsify-symbol-color.svg",
+      "lockup": "masters/atsify-horizontal-color.svg",
+      "lockup_on_dark": "masters/atsify-horizontal-dark.svg",
+      "symbol_on_tile": "masters/atsify-symbol-reversed.svg",
+      "idea": "Huruf A konstruksi geometris yang siluet dan ruang negatifnya sekaligus membentuk mata pena tanda tangan.",
+      "rationale": [
+        "Mengikat inisial ATS / Atsify dengan fungsi E-Sign dalam satu siluet ikonik",
+        "Palet Forge Vermilion (#D94F2A) & Obsidian Ink (#14181F) menonjol dari lautan aplikasi dokumen berwarna biru",
+        "Versi small-cut dan reversed dioptimalkan khusus agar tajam dari favicon 16 px hingga ikon aplikasi 1024 px"
+      ]
+    }
+  ],
+  "recommendation": "Atsify Nib terpilih sebagai identitas utama — siap digunakan pada Android Adaptive Icon, Windows desktop (.ico), PWA Webmanifest, dan header aplikasi mode terang maupun gelap.",
+  "next_steps": [
+    "Integrasikan folder exports/symbol/ ke proyek PWA, Windows (Tauri/Slint), dan Android",
+    "Lakukan penelusuran merek dagang (trademark search) sebelum publikasi ke Play Store / Microsoft Store",
+    "Lanjut merancang arsitektur aplikasi Rust Atsify"
+  ]
+}

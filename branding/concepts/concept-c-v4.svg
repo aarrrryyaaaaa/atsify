@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">Atsify — Concept C: ATS Monogram (Interlocking A-T-S Emblem)</title>
+  <!-- Construction: 256x256 canvas, bold 26-unit strokes, minimum 18-unit negative channels.
+       A compact geometric ATS monogram emblem with zero enclosing clutter:
+       - Top bar + center pillar forms T, whose left leg & angled strut form A (with real counter).
+       - Right stepped ribbon forms S (also reading as a signature loop / seal clasp).
+       Built to stay bold and legible even at 16px. -->
+  <g id="symbol" fill="#161616">
+    <!-- Left + center A & T unified frame -->
+    <path fill-rule="evenodd" d="
+      M 32 48
+      L 152 48
+      L 152 78
+      L 124 78
+      L 124 208
+      L 94 208
+      L 94 166
+      L 64 166
+      L 50 208
+      L 20 208
+      L 68 78
+      L 32 78
+      Z
+      M 94 94
+      L 74 140
+      L 94 140
+      Z
+    "/>
+    <!-- Right bold geometric S (stepped with 28-unit bars and 18-unit channels) -->
+    <path d="
+      M 164 48
+      L 232 48
+      L 232 78
+      L 194 78
+      L 194 114
+      L 232 114
+      L 232 208
+      L 142 208
+      L 142 178
+      L 202 178
+      L 202 142
+      L 164 142
+      Z
+    "/>
+  </g>
+</svg>

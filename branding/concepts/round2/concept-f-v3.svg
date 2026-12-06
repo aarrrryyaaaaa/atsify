@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">Atsify — Concept F v3: ATS Crest (Squircle Seal + Uniform Signature Spiral)</title>
+  <!-- Construction: 256x256 canvas, uniform 26-unit ribbon thickness across the entire spiral.
+       Outer squircle seal (r_corner=40) sweeps seamlessly into a 45° inner pen-hook + signature dot. -->
+  <g id="symbol" fill="#161616">
+    <path d="
+      M 176 32
+      A 13 13 0 0 1 176 58
+      L 76 58
+      Q 58 58 58 76
+      L 58 180
+      Q 58 198 76 198
+      L 180 198
+      Q 198 198 198 180
+      L 198 122
+      C 198 106 184 100 172 112
+      L 132 152
+      C 116 168 88 158 88 134
+      L 88 110
+      A 13 13 0 0 1 114 110
+      L 114 134
+      C 114 138 118 140 122 136
+      L 162 96
+      C 192 66 224 84 224 122
+      L 224 184
+      Q 224 224 184 224
+      L 72 224
+      Q 32 224 32 184
+      L 32 72
+      Q 32 32 72 32
+      Z
+    "/>
+    <circle cx="154" cy="166" r="13"/>
+  </g>
+</svg>

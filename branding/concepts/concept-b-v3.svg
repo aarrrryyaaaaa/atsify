@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">Atsify — Concept B v3: Morph Ribbon (Convert + Signature Flow)</title>
+  <!-- Construction: 256x256 canvas, exact 45-degree diagonals, 20-unit separation gap.
+       1) Top-left crisp folded-file / A-chevron (square/angular side = raw file).
+       2) Bottom-right smooth curved capsule-ribbon / S-sweep (fluid side = signed/converted state).
+       Separated cleanly across the 45° diagonal with a bold central negative-space bridge. -->
+  <g id="symbol" fill="#161616">
+    <!-- Angular File-Corner / Morph Chevron (top-left) -->
+    <path d="
+      M 36 44
+      Q 36 32 48 32
+      L 172 32
+      L 204 64
+      L 136 132
+      L 108 104
+      L 144 68
+      L 72 68
+      L 72 140
+      L 36 176
+      Z
+    "/>
+    <!-- Fluid Signature Sweep (bottom-right) -->
+    <path d="
+      M 220 100
+      L 220 208
+      Q 220 224 204 224
+      L 84 224
+      Q 52 224 52 192
+      Q 52 164 80 140
+      L 124 96
+      L 152 124
+      L 104 172
+      Q 96 180 104 188
+      Q 108 192 116 192
+      L 184 192
+      L 184 136
+      Z
+    "/>
+  </g>
+</svg>

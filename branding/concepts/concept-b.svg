@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">Atsify — Concept B: Morph Ribbon</title>
+  <g id="symbol" fill="#161616">
+    <!-- Angular folded document wing (strictly above x + y = 216 / y = 96) -->
+    <path d="
+      M 36 48
+      Q 36 32 52 32
+      L 176 32
+      L 204 60
+      L 168 96
+      L 76 96
+      L 76 132
+      L 36 172
+      Z
+    "/>
+    <!-- Fluid signature & morph ribbon (strictly below x + y = 248) -->
+    <path d="
+      M 220 84
+      L 220 208
+      Q 220 224 204 224
+      L 92 224
+      Q 62 224 62 196
+      Q 62 182 74 170
+      L 128 116
+      L 156 144
+      L 106 194
+      L 184 194
+      L 184 120
+      Z
+    "/>
+  </g>
+</svg>

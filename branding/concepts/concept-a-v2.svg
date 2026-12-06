@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">Atsify — Concept A v2: Atsify Nib (Letter A + Fountain Pen Nib)</title>
+  <!-- Construction: 256x256 canvas, exact 45-degree nib shoulders, uniform 28-unit A legs,
+       unified negative-space ink slit + breather hole separated cleanly from the A crossbar counter
+       by a 22-unit solid bridge so 16px rendering stays crisp. -->
+  <path fill="#161616" fill-rule="evenodd" d="
+    M 128 20
+    L 218 110
+    L 192 152
+    L 216 232
+    L 168 232
+    L 154 192
+    L 102 192
+    L 88 232
+    L 40 232
+    L 64 152
+    L 38 110
+    Z
+    M 122 26
+    L 122 86
+    A 16 16 0 1 0 134 86
+    L 134 26
+    Z
+    M 128 136
+    L 108 168
+    L 148 168
+    Z
+  "/>
+</svg>

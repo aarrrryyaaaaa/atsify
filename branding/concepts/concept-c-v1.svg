@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">Atsify — Concept C: ATS Seal (Monogram inside Precision Open Frame)</title>
+  <!-- Construction: 256x256 canvas.
+       Octagonal/chamfered security seal frame (open on right-top to allow motion/signature escape)
+       containing a bold geometric ATS ligature built from uniform 24-unit strokes:
+       - Left slant + crossbar forms A, sharing its top bar with T,
+       - Right stepped ribbon forms S / signature verification tick. -->
+  <g id="symbol" fill="#161616">
+    <!-- Chamfered outer seal frame with open top-right corner -->
+    <path d="
+      M 64 28
+      L 148 28
+      L 148 56
+      L 72 56
+      L 56 72
+      L 56 184
+      L 72 200
+      L 184 200
+      L 200 184
+      L 200 108
+      L 228 108
+      L 228 192
+      L 192 228
+      L 64 228
+      L 28 192
+      L 28 64
+      Z
+    "/>
+    <!-- Inner geometric A + T + S monogram -->
+    <!-- A-T unified roof + A legs + T stem -->
+    <path fill-rule="evenodd" d="
+      M 84 84
+      L 172 84
+      L 172 108
+      L 140 108
+      L 140 172
+      L 116 172
+      L 116 108
+      L 108 108
+      L 108 172
+      L 84 172
+      Z
+    "/>
+    <!-- S / check signature accent emerging out of the open top-right corner -->
+    <path d="
+      M 164 148
+      L 188 124
+      L 228 44
+      L 200 30
+      L 168 96
+      L 152 124
+      Z
+    "/>
+  </g>
+</svg>

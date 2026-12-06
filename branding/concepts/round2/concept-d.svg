@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">Atsify — Concept D: Flow Sign A</title>
+  <g id="symbol" fill="#161616">
+    <path d="M42 208 L96 48 C104 26 144 26 152 48 L206 208 A13 13 0 0 1 181 216 L132 70 C128 60 120 60 116 70 L67 216 A13 13 0 0 1 42 208 Z"/>
+    <path d="M24 160 C60 128 106 128 144 142 C172 152 198 146 216 122 A11.5 11.5 0 0 1 234 136 C208 168 172 178 136 165 C102 153 66 154 40 178 A11.5 11.5 0 0 1 24 160 Z"/>
+    <circle cx="218" cy="92" r="13"/>
+  </g>
+</svg>

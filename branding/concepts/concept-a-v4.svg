@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">Atsify — Concept A: Atsify Nib (Split Fountain Nib + Letter A)</title>
+  <!-- Construction: 256x256 canvas.
+       Exact angles: 45° upper nib shoulders, 60° lower waist tuck and A-counter, 75° outer A-legs
+       (dx=22, dy=82 -> 74.98°, zero near-miss warnings). Split nib slit width=10, breather r=16. -->
+  <path fill="#161616" fill-rule="evenodd" d="
+    M 123 22
+    L 35 110
+    L 59 152
+    L 37 234
+    L 85 234
+    L 98 192
+    L 158 192
+    L 171 234
+    L 219 234
+    L 197 152
+    L 221 110
+    L 133 22
+    L 133 81
+    A 16 16 0 1 1 123 81
+    Z
+    M 128 134
+    L 104 176
+    L 152 176
+    Z
+  "/>
+</svg>
