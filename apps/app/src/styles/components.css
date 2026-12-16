@@ -605,7 +605,18 @@
 .topbar__nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 5px;
+}
+
+.topbar__nav .para-tab {
+  padding: 9px 19px;
+  font-size: 12.5px;
+}
+
+.topbar__mobile-actions {
+  display: none;
+  align-items: center;
+  gap: 4px;
 }
 
 .topbar__help-mobile {
@@ -1454,6 +1465,9 @@
   }
   .topbar__nav {
     display: none;
+  }
+  .topbar__mobile-actions {
+    display: inline-flex;
   }
   .topbar__help-mobile {
     display: inline-flex;

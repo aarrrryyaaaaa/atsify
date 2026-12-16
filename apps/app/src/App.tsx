@@ -3,6 +3,7 @@ import { getEngine } from './engine';
 import { AlatPdfTab, type PdfToolMode } from './components/AlatPdfTab';
 import { AtsifySplashLoader } from './components/AtsifySplashLoader';
 import { BrankasTab } from './components/BrankasTab';
+import { KompresTab } from './components/KompresTab';
 import { TandaTanganTab } from './components/TandaTanganTab';
 import { KonversiTab } from './components/KonversiTab';
 import { RiwayatTab } from './components/RiwayatTab';
@@ -21,7 +22,7 @@ import {
   type WorkspaceDoc,
 } from './vault/store';
 
-type TabId = 'ttd' | 'alat-pdf' | 'brankas' | 'konversi' | 'riwayat' | 'bantuan';
+type TabId = 'ttd' | 'alat-pdf' | 'kompres' | 'konversi' | 'brankas' | 'riwayat' | 'bantuan';
 
 export function App() {
   const [activeTab, setActiveTab] = useState<TabId>('ttd');
@@ -33,6 +34,7 @@ export function App() {
   const [showSplash, setShowSplash] = useState(true);
 
   const [pendingConvertFiles, setPendingConvertFiles] = useState<File[] | null>(null);
+  const [pendingCompressFiles, setPendingCompressFiles] = useState<File[] | null>(null);
   const [pdfToolMode, setPdfToolMode] = useState<PdfToolMode>('merge');
   const [pendingPdfToolFile, setPendingPdfToolFile] = useState<File | null>(null);
   const [openChoiceFiles, setOpenChoiceFiles] = useState<File[] | null>(null);
@@ -159,13 +161,16 @@ export function App() {
   }
 
   function handleNavigateStudioTab(
-    tab: 'alat-pdf' | 'brankas' | 'konversi' | 'riwayat' | 'bantuan',
+    tab: 'alat-pdf' | 'kompres' | 'brankas' | 'konversi' | 'riwayat' | 'bantuan',
     mode?: PdfToolMode,
     docFile?: File,
   ) {
     if (tab === 'alat-pdf') {
       if (mode) setPdfToolMode(mode);
       if (docFile) setPendingPdfToolFile(docFile);
+    }
+    if (tab === 'kompres' && docFile) {
+      setPendingCompressFiles([docFile]);
     }
     setActiveTab(tab);
   }
@@ -183,13 +188,22 @@ export function App() {
         <header className="topbar">
           <div className="topbar__brand">
             <img src={`${import.meta.env.BASE_URL}brand/atsify-horizontal-color.svg`} alt="Atsify" className="topbar__logo" />
-            <button
-              type="button"
-              className={`para-tab para-tab--sm topbar__help-mobile ${activeTab === 'bantuan' ? 'para-tab--active' : ''}`}
-              onClick={() => setActiveTab('bantuan')}
-            >
-              Bantuan
-            </button>
+            <div className="topbar__mobile-actions">
+              <button
+                type="button"
+                className={`para-tab para-tab--sm topbar__help-mobile ${activeTab === 'riwayat' ? 'para-tab--active' : ''}`}
+                onClick={() => setActiveTab('riwayat')}
+              >
+                Riwayat
+              </button>
+              <button
+                type="button"
+                className={`para-tab para-tab--sm topbar__help-mobile ${activeTab === 'bantuan' ? 'para-tab--active' : ''}`}
+                onClick={() => setActiveTab('bantuan')}
+              >
+                Bantuan
+              </button>
+            </div>
           </div>
 
           <nav className="topbar__nav" aria-label="Menu utama">
@@ -209,10 +223,10 @@ export function App() {
             </button>
             <button
               type="button"
-              className={`para-tab ${activeTab === 'brankas' ? 'para-tab--active' : ''}`}
-              onClick={() => setActiveTab('brankas')}
+              className={`para-tab ${activeTab === 'kompres' ? 'para-tab--active' : ''}`}
+              onClick={() => setActiveTab('kompres')}
             >
-              Brankas ({signatures.length})
+              Kompres File
             </button>
             <button
               type="button"
@@ -220,6 +234,13 @@ export function App() {
               onClick={() => setActiveTab('konversi')}
             >
               Konversi
+            </button>
+            <button
+              type="button"
+              className={`para-tab ${activeTab === 'brankas' ? 'para-tab--active' : ''}`}
+              onClick={() => setActiveTab('brankas')}
+            >
+              Brankas ({signatures.length})
             </button>
             <button
               type="button"
@@ -263,6 +284,16 @@ export function App() {
                 onHistoryChanged={refreshHistory}
               />
             )}
+            {activeTab === 'kompres' && (
+              <KompresTab
+                incomingFiles={pendingCompressFiles}
+                onIncomingConsumed={() => setPendingCompressFiles(null)}
+                onSendPdfToESign={async (file) => {
+                  await importExternalFilesToESign([file]);
+                }}
+                onHistoryChanged={refreshHistory}
+              />
+            )}
             {activeTab === 'brankas' && (
               <BrankasTab signatures={signatures} onRefresh={refreshSignatures} />
             )}
@@ -289,7 +320,7 @@ export function App() {
           <div className="studio-footer__left">
             <strong>Atsify v1.2</strong>
             <span>·</span>
-            <span>E-Sign, Alat PDF (Gabung · Pisah · Putar · Kompres) &amp; Konversi Berkas</span>
+            <span>E-Sign, Alat PDF, Kompres File &amp; Konversi Berkas</span>
             <span>·</span>
             <span>Apache-2.0</span>
           </div>
@@ -315,14 +346,14 @@ export function App() {
             className={`para-tab ${activeTab === 'alat-pdf' ? 'para-tab--active' : ''}`}
             onClick={() => setActiveTab('alat-pdf')}
           >
-            Alat PDF
+            PDF
           </button>
           <button
             type="button"
-            className={`para-tab ${activeTab === 'brankas' ? 'para-tab--active' : ''}`}
-            onClick={() => setActiveTab('brankas')}
+            className={`para-tab ${activeTab === 'kompres' ? 'para-tab--active' : ''}`}
+            onClick={() => setActiveTab('kompres')}
           >
-            Brankas
+            Kompres
           </button>
           <button
             type="button"
@@ -333,10 +364,10 @@ export function App() {
           </button>
           <button
             type="button"
-            className={`para-tab ${activeTab === 'riwayat' ? 'para-tab--active' : ''}`}
-            onClick={() => setActiveTab('riwayat')}
+            className={`para-tab ${activeTab === 'brankas' ? 'para-tab--active' : ''}`}
+            onClick={() => setActiveTab('brankas')}
           >
-            Riwayat
+            Brankas
           </button>
         </nav>
       </div>
@@ -353,7 +384,7 @@ export function App() {
         >
           <div
             className="preview-modal"
-            style={{ width: 'min(520px, 100%)', padding: 22 }}
+            style={{ width: 'min(540px, 100%)', padding: 22 }}
             onClick={(e) => e.stopPropagation()}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
@@ -408,12 +439,11 @@ export function App() {
                 onClick={() => {
                   const files = openChoiceFiles;
                   setOpenChoiceFiles(null);
-                  setPdfToolMode(files.length > 1 ? 'merge' : 'compress');
-                  setPendingPdfToolFile(files[0] ?? null);
-                  setActiveTab('alat-pdf');
+                  setPendingCompressFiles(files);
+                  setActiveTab('kompres');
                 }}
               >
-                Alat PDF
+                Kompres File
               </button>
               <button
                 type="button"

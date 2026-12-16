@@ -29,7 +29,7 @@ interface TandaTanganTabProps {
   onRefreshSignatures: () => Promise<void>;
   onWorkspaceChanged: () => Promise<void>;
   onNavigateTab: (
-    tab: 'alat-pdf' | 'brankas' | 'konversi' | 'riwayat' | 'bantuan',
+    tab: 'alat-pdf' | 'kompres' | 'brankas' | 'konversi' | 'riwayat' | 'bantuan',
     pdfMode?: PdfToolMode,
     docFile?: File,
   ) => void;
@@ -90,6 +90,7 @@ export function TandaTanganTab({
   } | null>(null);
 
   const [sigUrls, setSigUrls] = useState<Record<string, string>>({});
+  const docInputRef = useRef<HTMLInputElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const stageContainerRef = useRef<HTMLDivElement | null>(null);
   const [stageAvailWidth, setStageAvailWidth] = useState<number>(660);
@@ -247,7 +248,10 @@ export function TandaTanganTab({
   }
 
   function addPlacementFromVault(sig: SignatureItem) {
-    if (!pages[currentPage]) return;
+    if (!pages[currentPage]) {
+      setStatusMsg('Pilih atau buka dokumen terlebih dahulu untuk menempel tanda tangan ini.');
+      return;
+    }
     const uid = `pl-${crypto.randomUUID()}`;
     const item: StoredPlacement = {
       uid,
@@ -551,109 +555,119 @@ export function TandaTanganTab({
         }
       }}
     >
-      {/* Top Action Strip — Balanced left actions + right workspace metrics/controls */}
-      <div className={`section-panel action-toolbar ${!activePage ? 'action-toolbar--empty-doc' : ''}`}>
-        <div className="action-toolbar__group">
-          <label className="para-btn action-toolbar__import-btn" style={{ cursor: 'pointer' }}>
-            Import Dokumen
-            <input
-              type="file"
-              multiple
-              accept={ACCEPTED_DOC_TYPES}
-              onChange={(e) => void handleFileSelect(e)}
-              style={{ display: 'none' }}
-            />
-          </label>
-          <button
-            type="button"
-            className={`para-btn para-btn--secondary ${showSigImporter ? 'para-tab--active' : ''}`}
-            onClick={() => setShowSigImporter((v) => !v)}
-          >
-            + Import TTD (Gambar / PDF)
-          </button>
-          <button
-            type="button"
-            className="para-btn para-btn--secondary studio-desktop-extra"
-            onClick={() => onNavigateTab('brankas')}
-          >
-            Gambar TTD di Kanvas
-          </button>
-          {activeDoc && (
-            <span className={`para-badge ${activeDoc.status === 'done' ? 'para-badge--solid' : ''}`}>
-              {activeDoc.status === 'done' ? 'Selesai' : 'Menunggu'} · {activeDoc.name}
-            </span>
-          )}
-        </div>
+      <input
+        ref={docInputRef}
+        type="file"
+        multiple
+        accept={ACCEPTED_DOC_TYPES}
+        onChange={(e) => void handleFileSelect(e)}
+        style={{ display: 'none' }}
+      />
 
+      {/* Top Action Strip — Zero duplicate buttons when empty; full controls when document is active */}
+      <div className={`section-panel action-toolbar ${!activePage ? 'action-toolbar--empty-doc' : ''}`}>
         {activePage && activeDoc ? (
-          <div className="action-toolbar__group">
-            {selectedUid && (
-              <>
-                <button type="button" className="para-btn para-btn--secondary para-btn--sm" onClick={() => rotateSelected(-15)}>
-                  -15°
-                </button>
-                <button type="button" className="para-btn para-btn--secondary para-btn--sm" onClick={() => rotateSelected(15)}>
-                  +15°
-                </button>
-                <button type="button" className="para-btn para-btn--secondary para-btn--sm" onClick={() => rotateSelected(90)}>
-                  +90°
-                </button>
-                {pages.length > 1 && (
-                  <button type="button" className="para-btn para-btn--secondary para-btn--sm" onClick={applyToAllPages}>
-                    Semua Hal
-                  </button>
-                )}
-                <button type="button" className="para-btn para-btn--secondary para-btn--sm" onClick={deleteSelected}>
-                  Hapus TTD
-                </button>
-              </>
-            )}
-            <button
-              type="button"
-              className="para-btn para-btn--secondary"
-              onClick={() => void handlePreviewSigned()}
-              disabled={busy || placements.length === 0}
-            >
-              Pratinjau Hasil
-            </button>
-            <button
-              type="button"
-              className="para-btn para-btn--warm"
-              onClick={() => void finalizeAndSave(true)}
-              disabled={busy || placements.length === 0}
-            >
-              {busy ? 'Memproses...' : 'Simpan & Unduh'}
-            </button>
-            {activeDoc.status === 'done' && (
+          <>
+            <div className="action-toolbar__group">
               <button
                 type="button"
-                className={`para-btn para-btn--secondary ${showSharePanel ? 'para-tab--active' : ''}`}
-                onClick={() => setShowSharePanel((v) => !v)}
+                className="para-btn action-toolbar__import-btn"
+                onClick={() => docInputRef.current?.click()}
               >
-                Bagikan
+                + Tambah Dokumen
               </button>
-            )}
-          </div>
+              <button
+                type="button"
+                className="para-btn para-btn--secondary"
+                onClick={() => setShowSigImporter(true)}
+              >
+                + Import TTD
+              </button>
+              <span className={`para-badge ${activeDoc.status === 'done' ? 'para-badge--solid' : ''}`}>
+                {activeDoc.status === 'done' ? 'Selesai' : 'Menunggu'} · {activeDoc.name}
+              </span>
+            </div>
+
+            <div className="action-toolbar__group">
+              {selectedUid && (
+                <>
+                  <button type="button" className="para-btn para-btn--secondary para-btn--sm" onClick={() => rotateSelected(-15)}>
+                    -15°
+                  </button>
+                  <button type="button" className="para-btn para-btn--secondary para-btn--sm" onClick={() => rotateSelected(15)}>
+                    +15°
+                  </button>
+                  <button type="button" className="para-btn para-btn--secondary para-btn--sm" onClick={() => rotateSelected(90)}>
+                    +90°
+                  </button>
+                  {pages.length > 1 && (
+                    <button type="button" className="para-btn para-btn--secondary para-btn--sm" onClick={applyToAllPages}>
+                      Semua Hal
+                    </button>
+                  )}
+                  <button type="button" className="para-btn para-btn--secondary para-btn--sm" onClick={deleteSelected}>
+                    Hapus TTD
+                  </button>
+                </>
+              )}
+              <button
+                type="button"
+                className="para-btn para-btn--secondary"
+                onClick={() => void handlePreviewSigned()}
+                disabled={busy || placements.length === 0}
+              >
+                Pratinjau Hasil
+              </button>
+              <button
+                type="button"
+                className="para-btn para-btn--warm"
+                onClick={() => void finalizeAndSave(true)}
+                disabled={busy || placements.length === 0}
+              >
+                {busy ? 'Memproses...' : 'Simpan & Unduh'}
+              </button>
+              {activeDoc.status === 'done' && (
+                <button
+                  type="button"
+                  className={`para-btn para-btn--secondary ${showSharePanel ? 'para-tab--active' : ''}`}
+                  onClick={() => setShowSharePanel((v) => !v)}
+                >
+                  Bagikan
+                </button>
+              )}
+            </div>
+          </>
         ) : (
-          <div className="action-toolbar__metrics studio-desktop-extra">
-            <span className="para-badge para-badge--warm">Menunggu: {waitingCount}</span>
-            <span className="para-badge para-badge--warm">Selesai: {doneCount}</span>
-            <span className="para-badge">Koleksi TTD: {signatures.length}</span>
-            <button
-              type="button"
-              className="para-tab para-tab--sm"
-              onClick={() => onNavigateTab('alat-pdf', 'merge')}
-            >
-              Alat PDF →
-            </button>
-            <button
-              type="button"
-              className="para-tab para-tab--sm"
-              onClick={() => onNavigateTab('konversi')}
-            >
-              Konversi →
-            </button>
-          </div>
+          <>
+            <div className="action-toolbar__metrics">
+              <span className="para-badge para-badge--warm">Menunggu: {waitingCount}</span>
+              <span className="para-badge para-badge--warm">Selesai: {doneCount}</span>
+              <span className="para-badge">Koleksi TTD: {signatures.length}</span>
+            </div>
+            <div className="action-toolbar__metrics studio-desktop-extra">
+              <button
+                type="button"
+                className="para-tab para-tab--sm"
+                onClick={() => onNavigateTab('alat-pdf', 'merge')}
+              >
+                Alat PDF →
+              </button>
+              <button
+                type="button"
+                className="para-tab para-tab--sm"
+                onClick={() => onNavigateTab('kompres')}
+              >
+                Kompres File →
+              </button>
+              <button
+                type="button"
+                className="para-tab para-tab--sm"
+                onClick={() => onNavigateTab('konversi')}
+              >
+                Konversi →
+              </button>
+            </div>
+          </>
         )}
       </div>
 
@@ -670,17 +684,30 @@ export function TandaTanganTab({
         </div>
       )}
 
-      {/* Collapsible Smart Signature Importer */}
+      {/* Smart Signature Importer Modal — Always pops directly into view when clicked from anywhere */}
       {showSigImporter && (
-        <div className="section-panel" style={{ borderColor: 'var(--accent-primary)' }}>
-          <SmartSignatureImporter
-            compact
-            onClose={() => setShowSigImporter(false)}
-            onSaved={async () => {
-              setStatusMsg('Tanda tangan baru siap digunakan di panel Brankas.');
-              await onRefreshSignatures();
-            }}
-          />
+        <div
+          className="preview-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Import Tanda Tangan"
+          onClick={() => setShowSigImporter(false)}
+        >
+          <div
+            className="preview-modal"
+            style={{ width: 'min(780px, 100%)', maxHeight: '90dvh', overflowY: 'auto' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <SmartSignatureImporter
+              compact
+              onClose={() => setShowSigImporter(false)}
+              onSaved={async () => {
+                setShowSigImporter(false);
+                setStatusMsg('Tanda tangan baru siap digunakan di panel Brankas.');
+                await onRefreshSignatures();
+              }}
+            />
+          </div>
         </div>
       )}
 
@@ -733,18 +760,8 @@ export function TandaTanganTab({
             {workspaceDocs.length === 0 ? (
               <div className="studio-empty-slot">
                 <p className="studio-empty-slot__text">
-                  Buka beberapa berkas sekaligus untuk mengelola dokumen yang masih <strong>Menunggu</strong> dan yang sudah <strong>Selesai</strong>.
+                  Dokumen yang Anda pilih akan otomatis dikelompokkan ke status <strong>Menunggu</strong> hingga berpindah ke <strong>Selesai</strong>.
                 </p>
-                <label className="para-btn para-btn--secondary para-btn--sm" style={{ cursor: 'pointer', width: '100%' }}>
-                  + Tambah ke Antrean
-                  <input
-                    type="file"
-                    multiple
-                    accept={ACCEPTED_DOC_TYPES}
-                    onChange={(e) => void handleFileSelect(e)}
-                    style={{ display: 'none' }}
-                  />
-                </label>
               </div>
             ) : visibleDocs.length === 0 ? (
               <div className="studio-empty-slot">
@@ -961,29 +978,12 @@ export function TandaTanganTab({
                     Tarik satu atau beberapa berkas sekaligus ke area ini, atau klik kanan berkas langsung dari File Explorer untuk menandatangani PDF, Word, Excel, PowerPoint, Jupyter Notebook, dan gambar.
                   </p>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'center' }}>
-                    <label className="para-btn" style={{ cursor: 'pointer' }}>
+                    <button
+                      type="button"
+                      className="para-btn"
+                      onClick={() => docInputRef.current?.click()}
+                    >
                       Pilih Dokumen
-                      <input
-                        type="file"
-                        multiple
-                        accept={ACCEPTED_DOC_TYPES}
-                        onChange={(e) => void handleFileSelect(e)}
-                        style={{ display: 'none' }}
-                      />
-                    </label>
-                    <button
-                      type="button"
-                      className="para-btn para-btn--secondary"
-                      onClick={() => setShowSigImporter(true)}
-                    >
-                      Import TTD (Gambar / PDF)
-                    </button>
-                    <button
-                      type="button"
-                      className="para-btn para-btn--warm"
-                      onClick={() => onNavigateTab('brankas')}
-                    >
-                      Gambar TTD Baru
                     </button>
                   </div>
                 </div>
@@ -1074,13 +1074,15 @@ export function TandaTanganTab({
           <div className="section-panel studio-panel vault-picker-panel">
             <div className="studio-panel__head">
               <h3 className="studio-panel__title">Brankas TTD ({signatures.length})</h3>
-              <button
-                type="button"
-                className="para-tab para-tab--sm"
-                onClick={() => setShowSigImporter(true)}
-              >
-                + Import
-              </button>
+              {signatures.length > 0 && (
+                <button
+                  type="button"
+                  className="para-tab para-tab--sm"
+                  onClick={() => setShowSigImporter(true)}
+                >
+                  + Import
+                </button>
+              )}
             </div>
 
             {signatures.length === 0 ? (
@@ -1141,10 +1143,9 @@ export function TandaTanganTab({
                   <button
                     key={sig.id}
                     type="button"
-                    disabled={!activePage}
                     className="vault-picker__item"
                     onClick={() => addPlacementFromVault(sig)}
-                    style={{ cursor: activePage ? 'pointer' : 'not-allowed' }}
+                    style={{ cursor: 'pointer', opacity: activePage ? 1 : 0.72 }}
                     title={activePage ? `Tempel ${sig.name} ke halaman aktif` : 'Buka dokumen terlebih dahulu untuk menempel TTD'}
                   >
                     <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 4, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
@@ -1194,10 +1195,10 @@ export function TandaTanganTab({
               <button
                 type="button"
                 className="pdf-quick-btn"
-                onClick={() => void sendActiveDocToPdfTools('compress')}
+                onClick={() => onNavigateTab('kompres')}
               >
                 <strong>Kompres</strong>
-                <span>Kecilkan MB</span>
+                <span>PDF &amp; Gambar</span>
               </button>
             </div>
           </div>
