@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { getEngine, type OutFile } from '../engine';
 import { saveFile } from '../platform/save';
+import { renderPdfBytesToPages } from '../utils/docLoader';
 import { addActivityRecord } from '../vault/store';
 import { ShareDocActions } from './ShareDocActions';
 
@@ -60,6 +61,61 @@ export function KonversiTab({
   const [busyAll, setBusyAll] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const [openShareId, setOpenShareId] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  async function convertPdfToImages(
+    fileName: string,
+    pdfBytes: Uint8Array,
+    targetExt: 'png' | 'jpg' | 'webp',
+  ): Promise<OutFile[]> {
+    const pages = await renderPdfBytesToPages(pdfBytes, 2.0);
+    const stem = fileName.replace(/\.pdf$/i, '');
+    const mime =
+      targetExt === 'jpg'
+        ? 'image/jpeg'
+        : targetExt === 'webp'
+          ? 'image/webp'
+          : 'image/png';
+    const outputs: OutFile[] = [];
+
+    for (let i = 0; i < pages.length; i += 1) {
+      const pg = pages[i];
+      const outName =
+        pages.length === 1
+          ? `${stem}.${targetExt}`
+          : `${stem}-hal-${String(i + 1).padStart(2, '0')}.${targetExt}`;
+
+      if (targetExt === 'png') {
+        const res = await fetch(pg.dataUrl);
+        const bytes = new Uint8Array(await res.arrayBuffer());
+        outputs.push({ name: outName, mime, bytes });
+      } else {
+        const img = new Image();
+        await new Promise<void>((resolve, reject) => {
+          img.onload = () => resolve();
+          img.onerror = () => reject(new Error('Gagal merender halaman PDF ke gambar'));
+          img.src = pg.dataUrl;
+        });
+        const canvas = document.createElement('canvas');
+        canvas.width = img.naturalWidth || pg.width;
+        canvas.height = img.naturalHeight || pg.height;
+        const ctx = canvas.getContext('2d')!;
+        if (targetExt === 'jpg') {
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+        ctx.drawImage(img, 0, 0);
+        const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, mime, 0.92));
+        if (!blob) throw new Error('Gagal mengonversi halaman PDF ke gambar');
+        outputs.push({
+          name: outName,
+          mime,
+          bytes: new Uint8Array(await blob.arrayBuffer()),
+        });
+      }
+    }
+    return outputs;
+  }
 
   async function enqueueFiles(fileList: FileList | File[] | null) {
     if (!fileList || fileList.length === 0) return;
@@ -68,7 +124,11 @@ export function KonversiTab({
     for (const file of Array.from(fileList)) {
       const bytes = new Uint8Array(await file.arrayBuffer());
       const srcExt = await engine.detect(file.name, bytes);
-      const targets = await engine.supportedTargets(srcExt);
+      const rawTargets = await engine.supportedTargets(srcExt);
+      const targets =
+        srcExt === 'pdf'
+          ? Array.from(new Set(['png', 'jpg', 'webp', ...rawTargets]))
+          : rawTargets;
       added.push({
         id: `q-${crypto.randomUUID()}`,
         name: file.name,
@@ -110,8 +170,20 @@ export function KonversiTab({
 
     try {
       // Brief frame yield so the processing state transitions visibly before finishing cleanly
+      const runConversion = async (): Promise<OutFile[]> => {
+        if (
+          item.srcExt === 'pdf' &&
+          (item.selectedTarget === 'png' ||
+            item.selectedTarget === 'jpg' ||
+            item.selectedTarget === 'webp')
+        ) {
+          return convertPdfToImages(item.name, item.bytes, item.selectedTarget);
+        }
+        return engine.convert(item.name, item.bytes, item.selectedTarget);
+      };
+
       const [outputs] = await Promise.all([
-        engine.convert(item.name, item.bytes, item.selectedTarget),
+        runConversion(),
         new Promise<void>((res) => window.setTimeout(res, 260)),
       ]);
       setQueue((prev) =>
@@ -199,10 +271,23 @@ export function KonversiTab({
         </div>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-          <label className="para-btn" style={{ cursor: 'pointer' }}>
+          <input
+            ref={fileInputRef}
+            type="file"
+            multiple
+            onChange={(e) => {
+              void enqueueFiles(e.target.files);
+              e.target.value = '';
+            }}
+            style={{ display: 'none' }}
+          />
+          <button
+            type="button"
+            className="para-btn"
+            onClick={() => fileInputRef.current?.click()}
+          >
             + Pilih Berkas
-            <input type="file" multiple onChange={(e) => void enqueueFiles(e.target.files)} style={{ display: 'none' }} />
-          </label>
+          </button>
           <button
             type="button"
             className="para-btn para-btn--warm"
